@@ -330,6 +330,9 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   their address with dashes (`AA-BB-CC-DD-EE-FF`), so `Net.isUnnamed`
   compares the name with the MAC. Like KDE's pairing wizard ("Show unnamed
   devices"), the panel hides them until "show all"; paired ones always show.
+  That button sits under the list, not at its end, so it needs no scrolling.
+- The Wi-Fi/Bluetooth panel has its scrollbar in the sheet's margin
+  (`rightMargin: -8`): over the list it covered the cards' right edge.
 - Testing offscreen (`qml` with `QT_QPA_PLATFORM=offscreen`) shows layout
   bugs, not the cost of a real popup resize. `console.warn` goes to the
   journal.

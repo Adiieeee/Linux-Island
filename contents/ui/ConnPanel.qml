@@ -12,12 +12,17 @@ Item {
 
     signal closed
 
-    implicitHeight: col.implicitHeight + 44
+    // with the sheet's 14 px margin this leaves about as much space under the
+    // last card or button as over the title (it was 44: a big empty band)
+    implicitHeight: col.implicitHeight + 4
 
     readonly property bool enabled: mode === "wifi" ? Net.wifiEnabled : Net.btEnabled
 
     // pasado esto se arrastra en vez de seguir estirando la isla
     readonly property int listMax: 250
+
+    // a network's or device's card, before it opens
+    readonly property int rowH: 52
 
     // ── las tres listas ──
     readonly property var connectedList: mode === "wifi" ? Net.nearbyNets.filter(n => n.connected) : Net.btKnown.filter(d => d.connected)
@@ -231,11 +236,11 @@ Item {
                 property bool peligro: false
                 signal apretado
 
-                width: abTxt.implicitWidth + 22
-                height: 28
+                width: abTxt.implicitWidth + 28
+                height: 32
                 radius: height / 2
 
-                color: ab.fuerte ? (abMa.containsMouse ? Qt.lighter(Theme.inverted, 1.1) : Theme.inverted) : abMa.containsMouse ? Qt.alpha(ab.peligro ? Theme.alert : Theme.fg, Theme.stateHover) : "transparent"
+                color: ab.fuerte ? (abMa.containsMouse ? Qt.lighter(Theme.inverted, 1.1) : Theme.inverted) : Qt.alpha(ab.peligro ? Theme.alert : Theme.fg, abMa.containsMouse ? Theme.stateHover : 0)
                 border.width: ab.fuerte ? 0 : 1
                 border.color: ab.peligro ? Theme.alert : Theme.outline
 
@@ -337,10 +342,14 @@ Item {
                     popup.detail = "";
                 }
 
+                // each network or device is its own card, like the
+                // notifications; it lights up while hovered, busy or open
+                readonly property bool lit: crMa.containsMouse || detMa.containsMouse || isBusy || askingPass || abierto
+
                 width: lista.width
-                height: askingPass ? 90 : abierto ? 44 + detalle.implicitHeight + 8 : 44
+                height: askingPass ? popup.rowH + 54 : abierto ? popup.rowH + detalle.implicitHeight + 14 : popup.rowH
                 radius: Theme.shapeMd
-                color: crMa.containsMouse || cr.isBusy || cr.askingPass || cr.abierto ? Qt.alpha(Theme.fg, Theme.stateHover) : Qt.alpha(Theme.fg, 0)
+                color: lit ? Theme.surfaceHigh : Theme.surfaceAlt
 
                 Behavior on color {
                     ColorAnimation {
@@ -360,26 +369,25 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    height: 44
+                    height: popup.rowH
 
-                    // icon slot. connected rows get a filled disc in the "on"
-                    // colour, so they stand out from saved and nearby ones
+                    // icon slot on a disc. connected rows get the "on" colour,
+                    // so they stand out from saved and nearby ones
                     Item {
                         id: crSlot
                         anchors.left: parent.left
-                        anchors.leftMargin: 8
+                        anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 28
-                        height: 28
+                        width: 32
+                        height: 32
 
                         Rectangle {
                             anchors.fill: parent
                             radius: width / 2
-                            color: Theme.inverted
-                            opacity: cr.isConnected && !cr.isBusy ? 1 : 0
+                            color: cr.isConnected && !cr.isBusy ? Theme.inverted : cr.lit ? Theme.surfaceTop : Theme.surfaceHigh
 
-                            Behavior on opacity {
-                                NumberAnimation {
+                            Behavior on color {
+                                ColorAnimation {
                                     duration: Theme.durShort
                                 }
                             }
@@ -406,7 +414,7 @@ Item {
                             }
                             color: cr.didFail ? Theme.alert : cr.isConnected ? Theme.invertedFg : Theme.fgDim
                             font.family: Theme.fontIcons
-                            font.pixelSize: 18
+                            font.pixelSize: 19
 
                             Behavior on color {
                                 ColorAnimation {
@@ -428,7 +436,8 @@ Item {
                                 radius: width / 2
                                 color: "transparent"
                                 border.width: 2
-                                border.color: Theme.outline
+                                // outline is about the disc's own grey
+                                border.color: Theme.fgFaint
                             }
 
                             Item {
@@ -456,18 +465,18 @@ Item {
 
                     Column {
                         anchors.left: crSlot.right
-                        anchors.leftMargin: 10
+                        anchors.leftMargin: 12
                         anchors.right: crAction.left
-                        anchors.rightMargin: 6
+                        anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: 0
+                        spacing: 2
 
                         Text {
                             width: parent.width
                             text: cr.item?.name || Cfg.t("Desconocido")
                             color: Theme.fg
                             font.family: Theme.font
-                            font.pixelSize: Theme.bodySmall
+                            font.pixelSize: Theme.bodyMedium
                             font.weight: cr.isConnected ? Font.Medium : Font.Normal
                             elide: Text.ElideRight
                         }
@@ -489,36 +498,51 @@ Item {
                             }
                             color: cr.didFail ? Theme.alert : cr.isConnected ? Theme.fg : Theme.fgVariant
                             font.family: Theme.font
-                            font.pixelSize: Theme.labelSmall
+                            font.pixelSize: Theme.labelMedium
                             elide: Text.ElideRight
                         }
                     }
 
                     // flechita, avisa que la fila se abre (clic derecho hace lo mismo)
-                    Text {
+                    // a round button of its own, in the card's colour until hovered
+                    Rectangle {
                         id: crAction
                         anchors.right: parent.right
                         anchors.rightMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "expand_more"
-                        color: cr.abierto || detMa.containsMouse ? Theme.fg : Theme.fgDim
-                        font.family: Theme.fontIcons
-                        font.pixelSize: 18
+                        width: 30
+                        height: 30
+                        radius: width / 2
+                        color: detMa.containsMouse ? Theme.surfaceTop : cr.color
 
-                        rotation: cr.abierto ? 180 : 0
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Theme.durShort
+                            }
+                        }
 
-                        Behavior on rotation {
-                            NumberAnimation {
-                                duration: Theme.durMedium
-                                easing.type: Easing.Bezier
-                                easing.bezierCurve: Theme.emphasized
+                        Text {
+                            anchors.centerIn: parent
+                            text: "expand_more"
+                            color: cr.abierto || detMa.containsMouse ? Theme.fg : Theme.fgDim
+                            font.family: Theme.fontIcons
+                            font.pixelSize: 19
+
+                            rotation: cr.abierto ? 180 : 0
+
+                            Behavior on rotation {
+                                NumberAnimation {
+                                    duration: Theme.durMedium
+                                    easing.type: Easing.Bezier
+                                    easing.bezierCurve: Theme.emphasized
+                                }
                             }
                         }
 
                         MouseArea {
                             id: detMa
                             anchors.fill: parent
-                            anchors.margins: -6
+                            anchors.margins: -4
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: popup.detail = cr.abierto ? "" : cr.ident
@@ -528,7 +552,7 @@ Item {
                     MouseArea {
                         id: crMa
                         anchors.fill: parent
-                        anchors.rightMargin: 30
+                        anchors.rightMargin: 44
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         enabled: !cr.isBusy
@@ -553,9 +577,10 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: fila.bottom
-                    anchors.leftMargin: 46
-                    anchors.rightMargin: 10
-                    spacing: 8
+                    // lined up with the name, past the icon disc
+                    anchors.leftMargin: 54
+                    anchors.rightMargin: 12
+                    spacing: 12
                     visible: cr.abierto && !cr.askingPass
                     opacity: visible ? 1 : 0
 
@@ -571,12 +596,12 @@ Item {
                         text: cr.detalleTexto
                         color: Theme.fgVariant
                         font.family: Theme.font
-                        font.pixelSize: Theme.labelSmall
+                        font.pixelSize: Theme.labelMedium
                         elide: Text.ElideRight
                     }
 
                     Row {
-                        spacing: 6
+                        spacing: 8
 
                         AccionBtn {
                             etiqueta: Cfg.t("CONECTAR")
@@ -607,12 +632,13 @@ Item {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: fila.bottom
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    anchors.topMargin: 2
-                    height: 36
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
+                    anchors.topMargin: 4
+                    height: 38
                     radius: Theme.shapeSm
-                    color: Theme.surfaceAlt
+                    // the sheet's colour, sunk into the lit card
+                    color: Theme.surface
                     visible: cr.askingPass
                     clip: true
 
@@ -654,10 +680,10 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 28
-                        height: 28
+                        width: 30
+                        height: 30
                         radius: height / 2
-                        color: okMa.containsMouse ? Theme.inverted : "transparent"
+                        color: Qt.alpha(Theme.inverted, okMa.containsMouse ? 1 : 0)
 
                         function entrar() {
                             if (passIn.text === "")
@@ -692,6 +718,7 @@ Item {
             }
 
             component SectionLabel: Text {
+                leftPadding: 4
                 color: Theme.fgDim
                 font.family: Theme.font
                 font.pixelSize: Theme.labelSmall
@@ -714,150 +741,109 @@ Item {
                     boundsBehavior: Flickable.StopAtBounds
                     flickDeceleration: 3500
 
+                    // a section is its label with its cards: closer to its own
+                    // cards than to the section above
                     Column {
                         id: dentro
                         width: lista.width
-                        spacing: 10
+                        spacing: 16
 
                         // ── conectados ──
-                        SectionLabel {
-                            text: popup.mode === "wifi" ? Cfg.t("CONECTADO") : Cfg.t("CONECTADOS")
-                            visible: popup.connectedList.length > 0
-                        }
-
                         Column {
                             width: parent.width
-                            spacing: 2
+                            spacing: 8
                             visible: popup.connectedList.length > 0
 
-                            Repeater {
-                                model: popup.connectedList
+                            SectionLabel {
+                                text: popup.mode === "wifi" ? Cfg.t("CONECTADO") : Cfg.t("CONECTADOS")
+                            }
 
-                                ConnRow {
-                                    required property var modelData
-                                    item: modelData
-                                    isKnown: true
+                            Column {
+                                width: parent.width
+                                spacing: 6
+
+                                Repeater {
+                                    model: popup.connectedList
+
+                                    ConnRow {
+                                        required property var modelData
+                                        item: modelData
+                                        isKnown: true
+                                    }
                                 }
                             }
                         }
 
                         // ── conocidos ──
-                        SectionLabel {
-                            text: popup.mode === "wifi" ? Cfg.t("REDES GUARDADAS") : Cfg.t("DISPOSITIVOS CONOCIDOS")
-                            visible: popup.known.length > 0
-                        }
-
                         Column {
                             width: parent.width
-                            spacing: 2
+                            spacing: 8
                             visible: popup.known.length > 0
 
-                            Repeater {
-                                model: popup.known
+                            SectionLabel {
+                                text: popup.mode === "wifi" ? Cfg.t("REDES GUARDADAS") : Cfg.t("DISPOSITIVOS CONOCIDOS")
+                            }
 
-                                ConnRow {
-                                    required property var modelData
-                                    item: modelData
-                                    isKnown: true
+                            Column {
+                                width: parent.width
+                                spacing: 6
+
+                                Repeater {
+                                    model: popup.known
+
+                                    ConnRow {
+                                        required property var modelData
+                                        item: modelData
+                                        isKnown: true
+                                    }
                                 }
                             }
                         }
 
                         // ── cerca ──
-                        Item {
+                        Column {
                             width: parent.width
-                            height: nearLabel.implicitHeight
+                            spacing: 8
 
                             SectionLabel {
-                                id: nearLabel
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
                                 text: popup.mode === "wifi" ? Cfg.t("REDES CERCANAS") : Cfg.t("DISPOSITIVOS CERCANOS")
                             }
 
-                            // show / hide the unnamed devices, with how many are hidden
-                            Row {
-                                id: allBtn
-                                anchors.right: parent.right
-                                anchors.rightMargin: 4
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: 5
-                                visible: popup.unnamedCount > 0
+                            Column {
+                                width: parent.width
+                                spacing: 6
 
-                                readonly property color tint: allMa.containsMouse ? Theme.fg : Theme.fgDim
+                                Repeater {
+                                    model: popup.nearby
 
-                                SectionLabel {
-                                    text: popup.showAll ? Cfg.t("OCULTAR SIN NOMBRE") : Cfg.t("MOSTRAR TODOS")
-                                    color: allBtn.tint
-
-                                    Behavior on color {
-                                        ColorAnimation {
-                                            duration: Theme.durShort
-                                        }
+                                    ConnRow {
+                                        required property var modelData
+                                        item: modelData
+                                        isKnown: false
                                     }
                                 }
 
                                 Text {
-                                    visible: !popup.showAll
-                                    text: "+" + popup.unnamedCount
-                                    color: allBtn.tint
-                                    font.family: Theme.fontDots
-                                    font.features: Theme.numFeatures
-                                    font.pixelSize: Theme.labelSmall
-                                    font.weight: Font.Medium
-
-                                    Behavior on color {
-                                        ColorAnimation {
-                                            duration: Theme.durShort
-                                        }
-                                    }
+                                    width: parent.width
+                                    visible: popup.nearby.length === 0
+                                    horizontalAlignment: Text.AlignHCenter
+                                    topPadding: 12
+                                    bottomPadding: 12
+                                    text: Cfg.t("Buscando…")
+                                    color: Theme.fgDim
+                                    font.family: Theme.font
+                                    font.pixelSize: Theme.bodySmall
                                 }
-                            }
-
-                            MouseArea {
-                                id: allMa
-                                anchors.fill: allBtn
-                                anchors.margins: -6
-                                visible: allBtn.visible
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: popup.showAll = !popup.showAll
-                            }
-                        }
-
-                        Column {
-                            width: parent.width
-                            spacing: 2
-
-                            Repeater {
-                                model: popup.nearby
-
-                                ConnRow {
-                                    required property var modelData
-                                    item: modelData
-                                    isKnown: false
-                                }
-                            }
-
-                            Text {
-                                width: parent.width
-                                visible: popup.nearby.length === 0
-                                horizontalAlignment: Text.AlignHCenter
-                                topPadding: 8
-                                bottomPadding: 8
-                                text: Cfg.t("Buscando…")
-                                color: Theme.fgDim
-                                font.family: Theme.font
-                                font.pixelSize: Theme.bodySmall
                             }
                         }
                     }
                 }
 
                 // barrita de scroll, aparece sola si hay más lista de la que entra
+                // in the sheet's margin, right of the cards, not over their edge
                 Rectangle {
                     anchors.right: parent.right
-                    anchors.rightMargin: 1
+                    anchors.rightMargin: -8
                     width: 3
                     radius: 1.5
                     color: Theme.fgFaint
@@ -871,6 +857,86 @@ Item {
                         NumberAnimation {
                             duration: Theme.durMedium
                         }
+                    }
+                }
+            }
+
+            // ── show all (Bluetooth) ──
+            // KDE's "Show unnamed devices" as a button of its own, under the
+            // list rather than at its end, so it shows without scrolling.
+            // outlined, so it doesn't read as one more device. its Item adds
+            // 6 px to the column's 10 over it
+            Item {
+                width: parent.width
+                height: allBtn.height + 6
+                visible: popup.enabled && popup.unnamedCount > 0
+
+                Rectangle {
+                    id: allBtn
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: 42
+                    radius: Theme.shapeLg
+                    color: Qt.alpha(Theme.fg, allMa.containsMouse ? Theme.stateHover : 0)
+                    border.width: 1
+                    border.color: Theme.outline
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: Theme.durShort
+                        }
+                    }
+
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 8
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: popup.showAll ? "visibility_off" : "visibility"
+                            color: allMa.containsMouse ? Theme.fg : Theme.fgDim
+                            font.family: Theme.fontIcons
+                            font.pixelSize: 18
+                        }
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: popup.showAll ? Cfg.t("OCULTAR SIN NOMBRE") : Cfg.t("MOSTRAR TODOS")
+                            color: Theme.fg
+                            font.family: Theme.font
+                            font.pixelSize: Theme.bodySmall
+                            font.weight: Font.Medium
+                            font.letterSpacing: Theme.labelSpacing
+                        }
+
+                        // how many are hidden
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: !popup.showAll
+                            width: Math.max(height, countTxt.implicitWidth + 12)
+                            height: 20
+                            radius: height / 2
+                            color: Theme.surfaceHigh
+
+                            Text {
+                                id: countTxt
+                                anchors.centerIn: parent
+                                text: popup.unnamedCount
+                                color: Theme.fg
+                                font.family: Theme.fontDots
+                                font.features: Theme.numFeatures
+                                font.pixelSize: Theme.labelMedium
+                                font.weight: Font.Medium
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        id: allMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: popup.showAll = !popup.showAll
                     }
                 }
             }
