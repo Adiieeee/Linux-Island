@@ -39,8 +39,14 @@ Item {
                 guardadas[n.name] = true;
             return Net.nearbyNets.filter(n => !n.connected && !guardadas[n.name]);
         }
-        return Net.btNearby;
+        const named = Net.btNearby.filter(d => d.named);
+        return popup.showAll ? named.concat(Net.btNearby.filter(d => !d.named)) : named;
     }
+
+    // Bluetooth: nearby devices without a name stay hidden until "show all"
+    // is clicked, like KDE's "Show unnamed devices". it resets with the panel
+    property bool showAll: false
+    readonly property int unnamedCount: mode === "bt" ? Net.btNearby.filter(d => !d.named).length : 0
 
     // red protegida esperando contraseña
     property string asking: ""
@@ -758,8 +764,65 @@ Item {
                         }
 
                         // ── cerca ──
-                        SectionLabel {
-                            text: popup.mode === "wifi" ? Cfg.t("REDES CERCANAS") : Cfg.t("DISPOSITIVOS CERCANOS")
+                        Item {
+                            width: parent.width
+                            height: nearLabel.implicitHeight
+
+                            SectionLabel {
+                                id: nearLabel
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: popup.mode === "wifi" ? Cfg.t("REDES CERCANAS") : Cfg.t("DISPOSITIVOS CERCANOS")
+                            }
+
+                            // show / hide the unnamed devices, with how many are hidden
+                            Row {
+                                id: allBtn
+                                anchors.right: parent.right
+                                anchors.rightMargin: 4
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 5
+                                visible: popup.unnamedCount > 0
+
+                                readonly property color tint: allMa.containsMouse ? Theme.fg : Theme.fgDim
+
+                                SectionLabel {
+                                    text: popup.showAll ? Cfg.t("OCULTAR SIN NOMBRE") : Cfg.t("MOSTRAR TODOS")
+                                    color: allBtn.tint
+
+                                    Behavior on color {
+                                        ColorAnimation {
+                                            duration: Theme.durShort
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    visible: !popup.showAll
+                                    text: "+" + popup.unnamedCount
+                                    color: allBtn.tint
+                                    font.family: Theme.fontDots
+                                    font.features: Theme.numFeatures
+                                    font.pixelSize: Theme.labelSmall
+                                    font.weight: Font.Medium
+
+                                    Behavior on color {
+                                        ColorAnimation {
+                                            duration: Theme.durShort
+                                        }
+                                    }
+                                }
+                            }
+
+                            MouseArea {
+                                id: allMa
+                                anchors.fill: allBtn
+                                anchors.margins: -6
+                                visible: allBtn.visible
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: popup.showAll = !popup.showAll
+                            }
                         }
 
                         Column {

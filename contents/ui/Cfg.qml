@@ -95,6 +95,8 @@ QtObject {
             "DISPOSITIVOS CONOCIDOS": ["DISPOSITIVOS CONOCIDOS", "KNOWN DEVICES"],
             "REDES CERCANAS": ["REDES CERCANAS", "NEARBY NETWORKS"],
             "DISPOSITIVOS CERCANOS": ["DISPOSITIVOS CERCANOS", "NEARBY DEVICES"],
+            "MOSTRAR TODOS": ["MOSTRAR TODOS", "SHOW ALL"],
+            "OCULTAR SIN NOMBRE": ["OCULTAR SIN NOMBRE", "HIDE UNNAMED"],
             "Conectado": ["Conectado", "Connected"],
             "Guardado": ["Guardado", "Saved"],
             "Disponible": ["Disponible", "Available"],

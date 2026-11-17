@@ -163,10 +163,19 @@ QtObject {
                 list.push({
                     mac: m[1],
                     name: m[2],
+                    named: !root.isUnnamed(m[1], m[2]),
                     connected: false
                 });
         }
         return list;
+    }
+
+    // bluez names a device that never sent its name after its address, with
+    // dashes (AA-BB-CC-DD-EE-FF): mostly beacons, other people's phones and
+    // watches. KDE's pairing wizard hides these unless "Show unnamed devices"
+    // is ticked, and the Bluetooth panel does the same with its "show all"
+    function isUnnamed(mac, name) {
+        return name === "" || name.replace(/-/g, ":").toUpperCase() === mac.toUpperCase();
     }
 
     function refreshLists() {

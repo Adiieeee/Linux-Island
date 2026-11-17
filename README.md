@@ -32,7 +32,8 @@ Move the pointer onto it and a control center opens below it.
 - Clock, calendar and weather from [wttr.in](https://wttr.in).
 - A media card in the cover's colours, with a seek bar, shuffle and repeat,
   and arrows to switch between players.
-- Wi-Fi and Bluetooth, with panels to pick a network or a device.
+- Wi-Fi and Bluetooth, with panels to pick a network or a device. Nearby
+  Bluetooth devices without a name stay hidden behind **Show all**, as in KDE.
 - Volume and brightness sliders, with a per-device dropdown. Volume goes up
   to 150%.
 - CPU, RAM and GPU meters.

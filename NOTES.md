@@ -325,6 +325,11 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   and `dateTime` is read fresh each time. A 1 s Timer ticked wherever in
   the second the popup opened, so near the turn of one its jitter (up to
   ~20 ms in a real window) showed some seconds longer than others.
+- A Bluetooth scan lists every device in range, mostly unnamed ones
+  (beacons, other people's phones and watches). bluez names those after
+  their address with dashes (`AA-BB-CC-DD-EE-FF`), so `Net.isUnnamed`
+  compares the name with the MAC. Like KDE's pairing wizard ("Show unnamed
+  devices"), the panel hides them until "show all"; paired ones always show.
 - Testing offscreen (`qml` with `QT_QPA_PLATFORM=offscreen`) shows layout
   bugs, not the cost of a real popup resize. `console.warn` goes to the
   journal.
