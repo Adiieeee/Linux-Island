@@ -145,11 +145,14 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
 - Animations keep running in a hidden window (~144 updates a second), so
   the blobs use `paused` while the popup is hidden. Not `running: false`,
   which restarts them, and `paused` is ignored on a stopped animation.
-- A title too long for the card slides back and forth (`MarqueeText` with
-  `loop`, `Theme.marqueeSpeed` px/s, resting `marqueeLoopHold` at each
-  end). It uses `running`, not `paused`, so each time the popup opens the
-  title starts from its beginning; it's off in the game panel (`still`),
-  like the blobs.
+- A title too long for the card slides back and forth while the pointer
+  is on the card (`MarqueeText` with `loop`, `Theme.marqueeSpeed` px/s,
+  resting `marqueeLoopHold` at each end; the first wait is the short
+  `marqueeHold`). The `HoverHandler` sits on the card's root, so the
+  buttons' and the art's MouseAreas don't hide the pointer from it. When
+  the pointer leaves, `running` goes off and the text eases back to its
+  start (`durLong`), not `paused` in the middle. Hover-only, it runs in the
+  game panel too: it doesn't redraw over the game unless hovered.
 
 ## Lyrics
 

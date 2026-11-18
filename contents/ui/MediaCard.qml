@@ -20,6 +20,12 @@ Item {
     // panel hides this card with the floating notch still up
     readonly property bool shown: root.visible && (root.Window.window?.visible ?? false)
 
+    // the pointer is on the card: a long title slides only then. on the
+    // root, so the buttons' and the art's MouseAreas don't hide it
+    HoverHandler {
+        id: cardHover
+    }
+
     // the art or the title was clicked and the player was asked to show
     // itself: the control center closes (ExpandedPanel → main.qml)
     signal raised
@@ -619,9 +625,10 @@ Item {
             anchors.verticalCenter: art.verticalCenter
             spacing: 1
 
-            // a title too long for the card slides back and forth, so all
-            // of it can be read. only on screen, and not in the game panel
-            // (still), which mustn't redraw every frame over the game
+            // a title too long for the card slides back and forth while the
+            // pointer is on the card, so all of it can be read; then it
+            // goes back to its start. the game panel's card too: only
+            // while hovered, so it doesn't redraw over the game otherwise
             MarqueeText {
                 width: parent.width
                 text: Media.title(root.player) || Cfg.t("Nada reproduciéndose")
@@ -632,7 +639,7 @@ Item {
                 centred: false
                 loop: true
                 speed: Theme.marqueeSpeed
-                running: root.shown && !root.still
+                running: root.shown && cardHover.hovered
             }
 
             Text {
