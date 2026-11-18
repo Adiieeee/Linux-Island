@@ -18,7 +18,17 @@ QtObject {
     id: root
 
     // silenciar = no molestar de plasma, lo que de verdad corta los avisos
-    property bool muted: NM.Server.inhibited
+    //
+    // Server.inhibited is what Plasma announces to apps over DBus, worked
+    // out from its settings, so it's read here: Do Not Disturb turned on
+    // from Plasma's applet, its shortcut, a fullscreen window or an app
+    // shows too. writing it did nothing to the pop-ups (see toggleMute)
+    readonly property bool muted: NM.Server.inhibited
+
+    // another copy of Plasma's notification settings. save() writes
+    // plasmanotifyrc, and the copy behind Plasma's pop-ups reloads it
+    // (KConfigWatcher)
+    readonly property NM.Settings settings: NM.Settings {}
 
     // Plasma's notifications, the source. every urgency and the ones that
     // arrived during Do Not Disturb, so nothing is filtered out before it's
@@ -300,7 +310,18 @@ QtObject {
             root.model.close(root.model.index(i, 0));
     }
 
+    // what Plasma's own Do Not Disturb button does (its Globals.qml). its
+    // pop-ups only check the settings' "until" date, not Server.inhibited
     function toggleMute() {
-        NM.Server.inhibited = !NM.Server.inhibited;
+        if (root.muted) {
+            root.settings.notificationsInhibitedUntil = undefined;
+            root.settings.revokeApplicationInhibitions();
+        } else {
+            // a year from now is Plasma's "until turned off"
+            const until = new Date();
+            until.setFullYear(until.getFullYear() + 1);
+            root.settings.notificationsInhibitedUntil = until;
+        }
+        root.settings.save();
     }
 }

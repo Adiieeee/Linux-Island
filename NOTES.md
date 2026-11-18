@@ -263,6 +263,17 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   --application` when it has no window. That entry comes from the
   notification, which any app can send, so only a plain desktop file
   name (`[A-Za-z0-9._-]`) goes into the command.
+- **Mute is Plasma's Do Not Disturb.** Writing `NM.Server.inhibited` only
+  changes what Plasma announces to apps over DBus: its pop-ups filter on
+  `Settings.notificationsInhibitedUntil` (Plasma's `Globals.qml`) and kept
+  showing. `toggleMute()` does what Plasma's DND button does: set that date
+  a year ahead (or `undefined` plus `revokeApplicationInhibitions()`) on an
+  `NM.Settings` and `save()`; Plasma's own copy reloads `plasmanotifyrc`
+  through `KConfigWatcher`. `muted` reads `Server.inhibited`, which Plasma
+  sets from its result. Checked from a separate `qml` process: `busctl
+  --user get-property org.freedesktop.Notifications
+  /org/freedesktop/Notifications org.freedesktop.Notifications Inhibited`
+  turns true and back.
 - Layers of a notification's picture: the pixels, else its icon or file
   (ZapZap's photo), else the app's icon (`status === Error` on the one
   above), else a bell.
