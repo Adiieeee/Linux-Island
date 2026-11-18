@@ -324,6 +324,19 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
 - wttr.in sends weather codes outside the standard 48 (149, "Smoky haze");
   those get an icon from the description. Night comes from wttr.in's
   sunrise and sunset against the local clock.
+- **Weather's place** comes from KDE's Weather Report widget when the
+  Weather city is empty: `awk` prints each `[WeatherStation]` group of
+  `plasma-org.kde.plasma.desktop-appletsrc` (6.8: `provider`, `placeInfo`
+  = "name|id"; older: `source`). Its data isn't reachable: 6.8's
+  `ForecastControl` lives inside the widget's own plugin, and the old
+  `weather` data engine gives the same answer. That answer is wrong for
+  "now": BBC's observation for Jakarta comes from the station CHRISTMAS
+  ISLAND AE (26° while Jakarta's hour said 33°, 2026-11-18). So a BBC
+  place is read from `weather-broker-cdn.api.bbci.co.uk/en/forecast/
+  aggregated/<id>`, its first hourly report (the coming hour; past hours
+  are dropped), with BBC's types 0–30 turned into wttr.in codes
+  (`Weather.bbcCodes`). Another provider's place, or BBC failing, goes to
+  wttr.in by name.
 - The meters, volume and network state are read only while the control
   center is open: always polling cost ~1.6 % of a core and kept the NVIDIA
   GPU awake.

@@ -64,7 +64,8 @@ QtObject {
     property bool alertBattery: true
     property bool alertRecord: true
 
-    // ciudad para el clima; vacío = wttr.in detecta sola por ip
+    // the weather's city; empty = the Weather Report widget's place, else
+    // wttr.in finds it from the IP
     property string weatherCity: ""
 
     // recordings folder picked in the recording view; empty = Recorder.defaultFolder

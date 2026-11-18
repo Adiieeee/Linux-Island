@@ -29,7 +29,9 @@ Move the pointer onto it and a control center opens below it.
 
 **In the control center**
 
-- Clock, calendar and weather from [wttr.in](https://wttr.in).
+- Clock, calendar and weather. The weather's place is the one set in KDE's
+  Weather Report widget (BBC's hourly forecast for it), else
+  [wttr.in](https://wttr.in) guesses it from your IP.
 - A media card in the cover's colours, with a seek bar, shuffle and repeat,
   and arrows to switch between players. A title too long for it slides
   slowly back and forth.
@@ -70,7 +72,7 @@ Without one of these, its section stays empty and the rest keeps working.
 | GPU meter | `nvidia-smi` |
 | Screen recording | `spectacle` |
 | Coffee mode | `python3` with PyGObject |
-| Lyrics, weather | internet access to `lrclib.net` and `wttr.in` |
+| Lyrics, weather | internet access to `lrclib.net`, and to BBC Weather or `wttr.in` |
 
 ## Tips
 
@@ -113,8 +115,9 @@ Right-click the island → **Configure Linux Island…**
 
 - **Island**: language (English or Spanish), 12- or 24-hour big clock, RAM
   used next to its percentage, the player in the notch, the album-art tint,
-  the notch over games, synced lyrics, the weather city (empty finds it
-  from your IP), and which alerts show in the notch.
+  the notch over games, synced lyrics, the weather city (empty takes the
+  Weather Report widget's place, else your IP), and which alerts show in
+  the notch.
 - **Colours**: four colours plus the text colour. The greys in between are
   mixed from them.
 - **Fonts**: the text and number fonts. Both follow the system font by

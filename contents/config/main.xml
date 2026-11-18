@@ -80,7 +80,7 @@
       <default>true</default>
     </entry>
 
-    <!-- Ciudad para el clima; vacío = detectar sola por IP -->
+    <!-- The weather's city; empty = the Weather Report widget's place, else by IP -->
     <entry name="weatherCity" type="String">
       <default></default>
     </entry>

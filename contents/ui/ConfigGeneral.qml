@@ -89,7 +89,7 @@ Kirigami.FormLayout {
     QQC2.TextField {
         id: ciudadField
         Kirigami.FormData.label: page.esp ? "Ciudad:" : "City:"
-        placeholderText: page.esp ? "Automática (por IP)" : "Automatic (by IP)"
+        placeholderText: page.esp ? "Automática (widget del clima o IP)" : "Automatic (Weather widget or IP)"
         text: page.cfg_weatherCity
 
         onEditingFinished: page.cfg_weatherCity = text
@@ -97,7 +97,7 @@ Kirigami.FormLayout {
 
     QQC2.Label {
         Kirigami.FormData.label: ""
-        text: page.esp ? "Ej: Escobedo, Nuevo León, México. Vacío para detectarla sola." : "E.g: Escobedo, Nuevo Leon, Mexico. Leave empty to auto-detect."
+        text: page.esp ? "Ej: Escobedo, Nuevo León, México. Vacío: el lugar del widget Informe del tiempo de Plasma, o si no hay, por IP." : "E.g: Escobedo, Nuevo Leon, Mexico. Empty: the place set in Plasma's Weather Report widget, or the IP without one."
         opacity: 0.7
         wrapMode: Text.WordWrap
         Layout.maximumWidth: Kirigami.Units.gridUnit * 20
