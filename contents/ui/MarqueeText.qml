@@ -5,8 +5,7 @@ import "."
 // it waits Theme.marqueeHold, slides once until its end shows (over scrollMs)
 // and stays there. the slide starts over when the text, the width or
 // scrollMs change. with loop on it slides back and forth instead, resting
-// Theme.marqueeLoopHold at each end, for as long as it runs, and running
-// off eases it back to its start
+// Theme.marqueeLoopHold at each end, for as long as it runs
 Item {
     id: root
 
@@ -60,68 +59,43 @@ Item {
         }
     }
 
-    // the first wait is the short one: it starts when the pointer comes onto
-    // the media card, and should answer soon
     SequentialAnimation {
         id: sweep
+        loops: Animation.Infinite
 
         PauseAnimation {
-            duration: Theme.marqueeHold
+            duration: Theme.marqueeLoopHold
         }
-        SequentialAnimation {
-            loops: Animation.Infinite
-
-            NumberAnimation {
-                target: root
-                property: "offset"
-                from: 0
-                to: root.overflow
-                duration: root.slideMs
-                easing.type: Easing.InOutSine
-            }
-            PauseAnimation {
-                duration: Theme.marqueeLoopHold
-            }
-            NumberAnimation {
-                target: root
-                property: "offset"
-                from: root.overflow
-                to: 0
-                duration: root.slideMs
-                easing.type: Easing.InOutSine
-            }
-            PauseAnimation {
-                duration: Theme.marqueeLoopHold
-            }
+        NumberAnimation {
+            target: root
+            property: "offset"
+            from: 0
+            to: root.overflow
+            duration: root.slideMs
+            easing.type: Easing.InOutSine
         }
-    }
-
-    // a loop stopped halfway (the pointer left the card) goes back to the
-    // start in one smooth move, not a jump
-    NumberAnimation {
-        id: home
-        target: root
-        property: "offset"
-        to: 0
-        duration: Theme.durLong
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theme.emphasizedDecel
+        PauseAnimation {
+            duration: Theme.marqueeLoopHold
+        }
+        NumberAnimation {
+            target: root
+            property: "offset"
+            from: root.overflow
+            to: 0
+            duration: root.slideMs
+            easing.type: Easing.InOutSine
+        }
     }
 
     function restart(): void {
         slide.stop();
         sweep.stop();
-        home.stop();
+        root.offset = 0;
         if (root.running && root.overflow > 0) {
-            root.offset = 0;
             const anim = root.loop ? sweep : slide;
             anim.start();
             if (root.paused)
                 anim.pause();
-        } else if (root.loop && root.overflow > 0 && root.offset > 0) {
-            home.start();
-        } else {
-            root.offset = 0;
         }
     }
 
