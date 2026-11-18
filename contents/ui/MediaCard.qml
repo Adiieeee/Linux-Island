@@ -619,14 +619,20 @@ Item {
             anchors.verticalCenter: art.verticalCenter
             spacing: 1
 
-            Text {
+            // a title too long for the card slides back and forth, so all
+            // of it can be read. only on screen, and not in the game panel
+            // (still), which mustn't redraw every frame over the game
+            MarqueeText {
                 width: parent.width
                 text: Media.title(root.player) || Cfg.t("Nada reproduciéndose")
                 color: Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.bodyMedium
                 font.weight: Font.Medium
-                elide: Text.ElideRight
+                centred: false
+                loop: true
+                speed: Theme.marqueeSpeed
+                running: root.shown && !root.still
             }
 
             Text {
