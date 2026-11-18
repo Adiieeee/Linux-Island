@@ -279,6 +279,17 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   --user get-property org.freedesktop.Notifications
   /org/freedesktop/Notifications org.freedesktop.Notifications Inhibited`
   turns true and back.
+- **The tray bell only for Do Not Disturb.** Plasma's notifications entry
+  is "relevant" (`effectiveStatus`) with Do Not Disturb, but also with
+  unread notifications, running jobs or dismissed resident ones. Unread
+  means created or updated after `lastRead`, which only Plasma's popup
+  resets (on close). `lastRead` lives on the shared source model
+  (`NotificationsModel::createNotificationsModel()`, a static weak_ptr), so
+  `Notifs.markRead()` sets it to now from the island's model on every row
+  added or changed, and Plasma's applet recounts (checked from a separate
+  `qml` process: the other model gets `lastReadChanged`). On an ungrouped
+  model it emits no row signals, so the handlers don't loop. Jobs still
+  show the bell.
 - Layers of a notification's picture: the pixels, else its icon or file
   (ZapZap's photo), else the app's icon (`status === Error` on the one
   above), else a bell.

@@ -103,6 +103,11 @@ Without one of these, its section stays empty and the rest keeps working.
   it from Power Management. One command per key: `0` brightness up, `1`
   down, `2` and `3` the small steps (Shift+). The `1` after it hides KDE's
   pop-up; only changes from `linuxisland` alert.
+- **Do Not Disturb bell.** To see Plasma's bell in the system tray only
+  while Do Not Disturb is on (crossed out): Configure System Tray →
+  Entries → Notifications → **Shown when relevant**. The island marks
+  notifications read as they come in, so new ones don't bring the bell
+  back; a file copy or download in progress still does.
 - **WhatsApp.** Notifications from ZapZap show as WhatsApp. For WhatsApp's
   logo too, save it as `contents/local/whatsapp.svg` (git ignores that
   folder: a brand's logo can't ship in the repo).

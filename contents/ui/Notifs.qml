@@ -234,16 +234,32 @@ QtObject {
         }
     }
 
+    // Plasma's bell in the tray shows, on "Shown when relevant", while a
+    // notification is unread (created or updated after lastRead), not only
+    // during Do Not Disturb. they're read in the island, so each one counts
+    // as read as it comes in or changes, and the bell only says Do Not
+    // Disturb. lastRead lives on the one source model behind every
+    // Notifications in plasmashell, so Plasma's applet counts with it; on
+    // an ungrouped model setting it emits no row changes, so no loop.
+    // undefined resets it to now, as Plasma does when its popup closes. a
+    // new one is still on screen (not yet unread) when this runs, so the
+    // bell doesn't flash
+    function markRead(): void {
+        root.model.lastRead = undefined;
+    }
+
     readonly property Connections watch: Connections {
         target: root.model
 
         function onRowsInserted(parent, first, last) {
             root.captureRows(first, last);
+            Qt.callLater(root.markRead);
         }
 
         function onDataChanged(topLeft, bottomRight) {
             for (let r = topLeft.row; r <= bottomRight.row; r++)
                 root.capture(r);
+            Qt.callLater(root.markRead);
         }
     }
 
@@ -251,6 +267,7 @@ QtObject {
     Component.onCompleted: Qt.callLater(() => {
         if (root.model.count > 0)
             root.captureRows(0, root.model.count - 1);
+        root.markRead();
     })
 
     // a click on a notification in the panel: Plasma runs its default action
