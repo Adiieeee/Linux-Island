@@ -109,6 +109,10 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   the album is the origin. `Media.title()` shows "Drive Audio Player"
   instead, and `Lyrics` skips the lookup. The file name exists only in
   Drive's page.
+- **ZapZap** (WhatsApp) registers an MPRIS player (`chromium.instance…`,
+  identity "ZapZap", no desktop entry) whose title stays empty: a voice
+  note made the notch show ♫ in place of the date. A player with no title
+  (`CompactPill.untitled`) keeps the date, as a browser does.
 - **Previous / next** are disabled until the player reports the new track
   (0.4–1.5 s; YouTube via Plasma Integration takes ~0.9 s), and greyed out
   when `canGoPrevious`/`canGoNext` is false (YouTube outside a playlist).

@@ -44,6 +44,10 @@ Item {
     // a video in the browser (YouTube): the date where a music player shows ♪
     // or ♫, since a video without lyrics isn't "a song without lyrics"
     readonly property bool browser: Media.isBrowser(root.player)
+    // a player with no title isn't playing a song either: a WhatsApp voice
+    // note (ZapZap announces itself as a player, with an empty title). the
+    // date stays, between the art and the waveform
+    readonly property bool untitled: Lyrics.key === ""
 
     // ── the cover's colours, for the tint (as on the media card) ──
     // only with the tint turned on (Cfg.tintIsland, off by default: the
@@ -92,7 +96,8 @@ Item {
     // a song without lyrics, or with no title to look up: two beamed eighth
     // notes (♫). "blank": still looking the lyrics up (usually hidden by the
     // peek). the notes follow the Windhawk island this is modelled on. a
-    // browser (YouTube) shows the date instead of ♪, ♫ or the blank.
+    // browser (YouTube) or a player with no title (a voice note) shows the
+    // date instead of ♪, ♫ or the blank.
     // pausing changes nothing here: the playhead stops, so Lyrics.wide and
     // the line on show stay as they are, and the waveform resting dim says
     // it's paused
@@ -105,7 +110,7 @@ Item {
             return "alert";
         if (!root.media && Countdown.active)
             return "timer";
-        if (!root.media || !Lyrics.enabled)
+        if (!root.media || !Lyrics.enabled || root.untitled)
             return "date";
         if (root.peeking)
             return "peek";
