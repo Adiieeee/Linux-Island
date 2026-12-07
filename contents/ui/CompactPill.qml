@@ -12,9 +12,10 @@ import "."
 // paused, just today's date otherwise. the middle is the date, a new song's
 // title and artist, or the lyric line being sung (both wider,
 // Theme.lyricsWidth). a running timer (Countdown) shows its time left in
-// the waveform's place, or the date's with no song, and the notch's own
-// edge empties as it runs; file copies and downloads in progress (Jobs)
-// draw a line along the notch's bottom. the dots and the clock sit outside it, on the panel.
+// a capsule whose outline empties as it runs (TimerPill), in the
+// waveform's place, or the date's with no song; file copies and downloads
+// in progress (Jobs) draw a line along the notch's bottom. a white line
+// runs along the notch's edge (NotchShape). the dots and the clock sit outside it, on the panel.
 // as wide as its content, so main.qml can reserve exactly what is drawn,
 // and as tall as the panel itself
 Item {
@@ -169,7 +170,7 @@ Item {
         if (root.mode === "alert")
             return Theme.alertWidth;
         if (root.mode === "timer")
-            return timerMetrics.advanceWidth;
+            return root.timerWidth;
         return Theme.noteWidth;
     }
 
@@ -224,28 +225,13 @@ Item {
     // a lone date
     readonly property real leftSide: root.ear + (root.media ? root.inset + root.tile + root.gap : root.padding)
     readonly property real rightSide: root.ear + (root.media ? root.edge + root.rightTile + root.gap : root.padding)
-    // the waveform's square, or the timer's time in its place
-    readonly property real rightTile: root.timerOn ? timerMetrics.advanceWidth : root.tile
+    // the waveform's square, or the timer's capsule in its place
+    readonly property real rightTile: root.timerOn ? root.timerWidth : root.tile
 
-    // the timer's time, as wide as its digits all zeros ("0:00", "00:00"),
-    // so the notch doesn't move as they change; in the middle with no
-    // song, in the waveform's place with one
-    TextMetrics {
-        id: timerMetrics
-        font.family: Theme.fontDots
-        font.features: Theme.numFeatures
-        font.pixelSize: Theme.bodySmall
-        font.weight: Font.Bold
-        text: Countdown.clock.replace(/[0-9]/g, "0")
-    }
-
-    component TimerTime: Text {
-        width: timerMetrics.advanceWidth
-        horizontalAlignment: Text.AlignHCenter
-        text: Countdown.clock
-        color: Countdown.paused ? Theme.fgFaint : Theme.fg
-        font: timerMetrics.font
-    }
+    // the timer's capsule (TimerPill): in the middle with no song, in the
+    // waveform's place with one. as wide as its digits all zeros, so the
+    // notch doesn't move as they change
+    readonly property real timerWidth: timerPill.implicitWidth
 
     // the notch itself, animated as its content changes; notchTarget is
     // where it's heading (the floating notch's window takes the larger of
@@ -384,9 +370,6 @@ Item {
         NotchShape {
             anchors.fill: parent
             flipped: root.bottomEdge
-            // a running timer: the edge is its progress
-            progress: Countdown.active ? Countdown.fraction : -1
-            progressColor: Countdown.paused ? Theme.fgFaint : Theme.fg
             tones: root.tones
             tint: Cfg.tintIsland && root.media && artImg.status === Image.Ready ? 1 : 0
         }
@@ -526,11 +509,12 @@ Item {
                 }
             }
 
-            // a countdown with no song: the time left
+            // a countdown with no song: the time left, in its capsule
             Layer {
                 on: root.mode === "timer"
 
-                TimerTime {
+                TimerPill {
+                    id: timerPill
                     anchors.centerIn: parent
                 }
             }
@@ -546,7 +530,7 @@ Item {
         }
 
         // ── waveform: the real level of what the speakers play ──
-        // it stops listening while the timer's time has its place
+        // it stops listening while the timer's capsule has its place
         MediaPart {
             shown: root.media && !root.timerOn
             anchors.right: parent.right
@@ -562,17 +546,17 @@ Item {
             }
         }
 
-        // ── the timer's time, in the waveform's place ──
+        // ── the timer's capsule, in the waveform's place ──
         MediaPart {
             shown: root.timerOn
             anchors.right: parent.right
             anchors.rightMargin: root.ear + root.edge
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: -Theme.middleLift
-            width: timerMetrics.advanceWidth
+            width: root.timerWidth
             height: root.tile
 
-            TimerTime {
+            TimerPill {
                 anchors.centerIn: parent
             }
         }

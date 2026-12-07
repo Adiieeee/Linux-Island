@@ -4,9 +4,10 @@ A dynamic island for KDE Plasma 6, inspired by
 [impasto](https://github.com/andreumassanet/impasto) (Andreu Massanet's
 Quickshell shell for Hyprland) and brought to KDE as a Plasma widget.
 
-A black notch in the middle of the panel shows what's playing: the album
-art, the lyric line being sung and a waveform that follows the real audio.
-Move the pointer onto it and a control center opens below it.
+A black notch with a white outline in the middle of the panel shows what's
+playing: the album art, the lyric line being sung and a waveform that
+follows the real audio. Move the pointer onto it and a control center opens
+below it.
 
 ## Features
 
@@ -15,8 +16,8 @@ Move the pointer onto it and a control center opens below it.
 - Album art, synced lyrics from [LRCLIB](https://lrclib.net) and a live
   waveform while music plays. A new song shows its title and artist for a
   few seconds. With nothing playing, the notch shows today's date.
-- A running timer: its time left in the waveform's place (with nothing
-  playing, in the date's), and the notch's edge empties as it runs.
+- A running timer: its time left in a capsule whose outline empties as it
+  runs, in the waveform's place (with nothing playing, in the date's).
 - A thin line along the notch's edge while files copy or download.
 - Desktop dots on the left (click or scroll to switch desktop) and a
   24-hour clock on the right.

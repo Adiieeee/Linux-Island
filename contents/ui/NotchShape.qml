@@ -10,7 +10,7 @@ import "."
 // side out into the screen edge, so the ears take `ear` px on each side of
 // the body. CurveRenderer antialiases without layer.enabled (hard rule 3).
 //
-// a running timer draws its progress along the edge (progress, edge()).
+// a white line runs along its edge (outlined, edge()).
 //
 // it can be tinted with the album art's colours, the way the media card in
 // the control center is: three soft blobs in the cover's palette under a
@@ -43,16 +43,15 @@ Shape {
     // a body too narrow or short for the full radius gets a smaller one
     readonly property real r: Math.max(0, Math.min(shp.radius, (shp.width - 2 * shp.ear) / 2, shp.height - shp.ear))
 
-    // ── the timer along the edge ──
-    // Countdown.fraction, 1 → 0, or -1 for none. a line just inside the
-    // outline (its edge flush with the notch's), from the middle of the
-    // bottom out to both top tips, shrinking from the tips back to the
-    // middle as the time runs out. the time gone stays as a faint track.
-    // steps once a second with the countdown, never animated: a running
-    // animation would redraw the panel at the display's rate
-    property real progress: -1
-    property color progressColor: Theme.fg
-    readonly property real lineWidth: Theme.timerEdge
+    // ── the white line along the edge ──
+    // just inside the outline (its outer side flush with the notch's), from
+    // one top tip round the bottom to the other. first made as a timer's
+    // progress (emptying from the tips to the bottom's middle); the user
+    // liked the outlined notch, so it stays, whole, and the timer got its
+    // own capsule (TimerPill)
+    property bool outlined: true
+    property color lineColor: Theme.fg
+    readonly property real lineWidth: Theme.edgeLine
 
     // SVG path data for the part of the edge `f` (0..1) covers: `f` of each
     // side's length, measured from the bottom's middle. each side: the
@@ -222,28 +221,16 @@ Shape {
         }
     }
 
-    // ── the timer along the edge: the time gone, faint, then what's left ──
+    // ── the white line along the edge ──
     ShapePath {
         fillColor: "transparent"
-        strokeColor: shp.progress >= 0 ? Qt.alpha(Theme.fg, Theme.notchTrackAlpha) : "transparent"
-        strokeWidth: shp.progress >= 0 ? shp.lineWidth : -1
+        strokeColor: shp.outlined ? shp.lineColor : "transparent"
+        strokeWidth: shp.outlined ? shp.lineWidth : -1
         capStyle: ShapePath.FlatCap
         joinStyle: ShapePath.RoundJoin
 
         PathSvg {
-            path: shp.progress >= 0 ? shp.edge(1) : ""
-        }
-    }
-
-    ShapePath {
-        fillColor: "transparent"
-        strokeColor: shp.progress > 0 ? shp.progressColor : "transparent"
-        strokeWidth: shp.progress > 0 ? shp.lineWidth : -1
-        capStyle: ShapePath.FlatCap
-        joinStyle: ShapePath.RoundJoin
-
-        PathSvg {
-            path: shp.progress > 0 ? shp.edge(shp.progress) : ""
+            path: shp.outlined ? shp.edge(1) : ""
         }
     }
 }

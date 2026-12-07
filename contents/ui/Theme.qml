@@ -181,16 +181,22 @@ QtObject {
     // colour at this opacity, so it reads over any cover colour. the opaque
     // containerHighest it used was as dark as a dark cover's background
     readonly property real mediaTrackAlpha: 0.3
-    // the notch's own ring and line (the timer's TimerRing, the jobs'
-    // JobLine), the part gone or still to come: fainter than a progress
+    // the timer's ring and capsule (TimerRing, TimerPill) and the jobs'
+    // line (JobLine), the part gone or still to come: fainter than a progress
     // bar's rest, so the rest stands out on the black notch
     readonly property real notchTrackAlpha: 0.22
+    // the white line along the notch's edge (NotchShape), and the timer's
+    // capsule's outline (TimerPill)
+    readonly property int edgeLine: 2
+    // the timer's capsule in the notch: its height, and the room beside
+    // its digits
+    readonly property int timerPillHeight: 20
+    readonly property int timerPillPad: 10
     // the jobs' line in the notch: its height, how far in from the notch's
-    // edge, and how long it stays full once the last job ends
-    // the timer's line along the notch's edge (NotchShape.edge)
-    readonly property int timerEdge: 2
+    // edge (clear of the edge's white line by 2 px), and how long it stays
+    // full once the last job ends
     readonly property int jobLineHeight: 2
-    readonly property int jobLineInset: 3
+    readonly property int jobLineInset: 4
     readonly property int jobDoneHold: 600
 
     // ── medidas de la isla ──

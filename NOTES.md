@@ -244,20 +244,24 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   wakes. One single-shot `Timer` per whole second shown (as `Lyrics` does
   per line); nothing ticks while no timer runs. Not kept across a
   plasmashell restart.
-- In the notch, the time left (m:ss) takes the waveform's place while a
-  song plays (`CompactPill.timerOn`; `LiveWave` stops listening), and the
-  date's with no song (mode `"timer"`). Its width is the digits all zeros,
-  so the notch only resizes when a digit is added or dropped.
-- The notch's own edge is the progress (the user didn't want a ring
-  there): `NotchShape.edge(f)` builds SVG path data half a line width
-  inside the outline, `f` of each side from the bottom's middle (bottom,
-  corner arc, side, ear arc up to y 0; the ear's radius grows by the half
-  width since its fill is outside its circle). One continuous path from
-  the left end to the right: two runs meeting in the middle left a seam.
-  The time gone stays as a faint track. It steps with the countdown, once
-  a second, unanimated: a running animation redraws the panel at the
-  display's rate. The control center's `TimerRing` eases instead (only
-  while it's open).
+- In the notch, `TimerPill` (the time left, m:ss, in a capsule whose
+  outline is the progress, emptying clockwise from the top like the ring
+  did) takes the waveform's place while a song plays
+  (`CompactPill.timerOn`; `LiveWave` stops listening), and the date's
+  with no song (mode `"timer"`). Its width is the digits all zeros, so the
+  notch only resizes when a digit is added or dropped. It steps with the
+  countdown, once a second, unanimated: a running animation redraws the
+  panel at the display's rate. The control center's `TimerRing` eases
+  instead (only while it's open). The user turned down a ring in the
+  notch, then the notch's own edge as the progress.
+- **The notch's white outline** came out of that edge experiment: the
+  user liked the outlined notch, so `NotchShape` always draws it.
+  `edge(f)` builds SVG path data half a line width inside the outline,
+  `f` of each side from the bottom's middle (bottom, corner arc, side, ear
+  arc up to y 0; the ear's radius grows by the half width since its fill
+  is outside its circle), as one path from the left end to the right (two
+  runs meeting in the middle left a seam). Only `edge(1)` is used now.
+  `Theme.jobLineInset` keeps the jobs' line 2 px clear of it.
 - Running out: `Exec.run` plays Ocean's `alarm-clock-elapsed.oga` with
   `pw-play` (paplay as fallback), even in Do Not Disturb, and `Alerts`
   shows `"timer"` with `ms` 0, which has no hide timer. It goes when the
