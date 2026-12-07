@@ -11,7 +11,8 @@ import "."
 // (NotchShape): album art · middle · waveform while something plays or is
 // paused, just today's date otherwise. the middle is the date, a new song's
 // title and artist, or the lyric line being sung (both wider,
-// Theme.lyricsWidth). the dots and the clock sit outside it, on the panel.
+// Theme.lyricsWidth). a running timer (Countdown) takes the waveform's
+// place, or the date's with no song. the dots and the clock sit outside it, on the panel.
 // as wide as its content, so main.qml can reserve exactly what is drawn,
 // and as tall as the panel itself
 Item {
@@ -95,10 +96,14 @@ Item {
     // the line on show stay as they are, and the waveform resting dim says
     // it's paused
     // "alert" (Alerts.qml: the volume, ...) comes before all of these, with
-    // or without a song: the art and the waveform stay, the line goes
+    // or without a song: the art and the waveform stay, the line goes.
+    // "timer": a countdown with no song, its ring and time in place of the
+    // date. with a song it has the waveform's place instead (timerOn)
     readonly property string mode: {
         if (Alerts.showing)
             return "alert";
+        if (!root.media && Countdown.active)
+            return "timer";
         if (!root.media || !Lyrics.enabled)
             return "date";
         if (root.peeking)
@@ -156,6 +161,8 @@ Item {
             return Theme.lyricsWidth;
         if (root.mode === "alert")
             return Theme.alertWidth;
+        if (root.mode === "timer")
+            return timerRow.implicitWidth;
         return Theme.noteWidth;
     }
 
@@ -286,10 +293,17 @@ Item {
         sourceComponent: Clock {}
     }
 
-    // art and waveform come in and out together with the width
+    // a countdown runs while a song plays or is paused: its ring takes the
+    // waveform's place
+    readonly property bool timerOn: root.media && Countdown.active
+
+    // art and waveform come in and out together with the width; the
+    // waveform and the timer's ring swap the same way
     component MediaPart: Item {
-        opacity: root.media ? 1 : 0
-        scale: root.media ? 1 : 0.6
+        property bool shown: root.media
+
+        opacity: shown ? 1 : 0
+        scale: shown ? 1 : 0.6
         visible: opacity > 0
 
         Behavior on opacity {
@@ -480,6 +494,43 @@ Item {
                 }
             }
 
+            // a countdown with no song: a small ring and the time left
+            Layer {
+                on: root.mode === "timer"
+
+                Row {
+                    id: timerRow
+                    anchors.centerIn: parent
+                    spacing: 6
+
+                    TimerRing {
+                        anchors.verticalCenter: parent.verticalCenter
+                        size: 14
+                        showLabel: false
+                    }
+
+                    // as wide as "00:00", so the notch keeps its width
+                    // as the digits change
+                    TextMetrics {
+                        id: timerMetrics
+                        font: timerText.font
+                        text: Countdown.clock.replace(/[0-9]/g, "0")
+                    }
+
+                    Text {
+                        id: timerText
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: timerMetrics.advanceWidth
+                        text: Countdown.clock
+                        color: Countdown.paused ? Theme.fgFaint : Theme.fg
+                        font.family: Theme.fontDots
+                        font.features: Theme.numFeatures
+                        font.pixelSize: Theme.bodySmall
+                        font.weight: Font.Bold
+                    }
+                }
+            }
+
             Layer {
                 on: root.mode === "alert"
 
@@ -491,7 +542,9 @@ Item {
         }
 
         // ── waveform: the real level of what the speakers play ──
+        // it stops listening while the timer's ring has its place
         MediaPart {
+            shown: root.media && !root.timerOn
             anchors.right: parent.right
             anchors.rightMargin: root.ear + root.edge
             anchors.verticalCenter: parent.verticalCenter
@@ -501,7 +554,24 @@ Item {
 
             LiveWave {
                 anchors.fill: parent
-                live: root.media && root.isPlaying && !root.asleep
+                live: root.media && root.isPlaying && !root.asleep && !root.timerOn
+            }
+        }
+
+        // ── the timer's ring, in the waveform's place ──
+        // round like the album art, and placed as its mirror image
+        MediaPart {
+            shown: root.timerOn
+            anchors.right: parent.right
+            anchors.rightMargin: root.ear + root.inset + Theme.artNudge
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: -Theme.artLift
+            width: root.tile
+            height: root.tile
+
+            TimerRing {
+                anchors.fill: parent
+                size: root.tile
             }
         }
 

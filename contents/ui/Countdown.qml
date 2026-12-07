@@ -23,6 +23,8 @@ QtObject {
 
     readonly property bool active: root.total > 0
     readonly property int secondsLeft: Math.ceil(root.left / 1000)
+    // what's left as m:ss ("4:32", "25:00")
+    readonly property string clock: Math.floor(root.secondsLeft / 60) + ":" + String(root.secondsLeft % 60).padStart(2, "0")
     // how much of the ring is still there, 1 → 0
     readonly property real fraction: root.total > 0 ? Math.max(0, Math.min(1, root.left / root.total)) : 0
     // the most it can be set to: two digits of minutes
