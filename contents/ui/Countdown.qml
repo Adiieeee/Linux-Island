@@ -38,8 +38,12 @@ QtObject {
         onTriggered: root.update()
     }
 
+    // the length last started: TimerPanel offers it again
+    property int lastSeconds: 5 * 60
+
     function start(seconds: int): void {
-        const ms = Math.max(1, Math.min(root.maxSeconds, seconds)) * 1000;
+        root.lastSeconds = Math.max(1, Math.min(root.maxSeconds, seconds));
+        const ms = root.lastSeconds * 1000;
         root.total = ms;
         root.paused = false;
         root.endsAt = Date.now() + ms;

@@ -183,7 +183,15 @@ QtObject {
             "MODO": ["MODO", "MODE"],
             "Pantalla completa": ["Pantalla completa", "Full screen"],
             "Ventana": ["Ventana", "Window"],
-            "Al empezar, hacé clic en la ventana": ["Al empezar, hacé clic en la ventana", "After starting, click the window"]
+            "Al empezar, hacé clic en la ventana": ["Al empezar, hacé clic en la ventana", "After starting, click the window"],
+            // the timer (TimerPanel)
+            "TEMPORIZADOR": ["TEMPORIZADOR", "TIMER"],
+            "Iniciar": ["Iniciar", "Start"],
+            "Pausar": ["Pausar", "Pause"],
+            "Reanudar": ["Reanudar", "Resume"],
+            "Cancelar": ["Cancelar", "Cancel"],
+            "min": ["min", "min"],
+            "1 min": ["1 min", "1 min"]
         })
 
     function t(clave) {

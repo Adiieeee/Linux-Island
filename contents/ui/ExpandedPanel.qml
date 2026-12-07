@@ -94,7 +94,8 @@ Item {
         }
     }
 
-    // vista activa: "", "wifi", "bt", "rec", "audio", "notif", "cal", "power"
+    // vista activa: "", "wifi", "bt", "rec", "audio", "notif", "cal", "power",
+    // "timer"
     property string overlay: ""
 
     // something opened another window (the media card raised its player):
@@ -255,6 +256,34 @@ Item {
                         PlasmaClock.Clock {
                             id: panelClock
                             trackSeconds: root.Window.window?.visible ?? false
+                        }
+
+                        // the big clock opens the timer (TimerPanel), as the
+                        // date beside it opens the calendar: the same hover
+                        // fill, reaching a little past the digits
+                        Rectangle {
+                            anchors.left: bigClock.left
+                            anchors.right: bigClock.right
+                            anchors.leftMargin: -6
+                            anchors.rightMargin: -6
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: 42
+                            radius: Theme.shapeMd
+                            color: relojMa.containsMouse ? Qt.alpha(Theme.fg, Theme.stateHover) : Qt.alpha(Theme.fg, 0)
+
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Theme.durShort
+                                }
+                            }
+
+                            MouseArea {
+                                id: relojMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.openOverlay("timer")
+                            }
                         }
 
                         // hora y segundos separados, un solo Text no deja mezclar tamaños
@@ -538,6 +567,8 @@ Item {
                                 return calComp;
                             if (root.overlay === "power")
                                 return powerComp;
+                            if (root.overlay === "timer")
+                                return timerComp;
                             return null;
                         }
                     }
@@ -582,6 +613,13 @@ Item {
                     Component {
                         id: powerComp
                         PowerView {
+                            onClosed: root.closeOverlay()
+                        }
+                    }
+
+                    Component {
+                        id: timerComp
+                        TimerPanel {
                             onClosed: root.closeOverlay()
                         }
                     }

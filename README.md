@@ -15,6 +15,8 @@ Move the pointer onto it and a control center opens below it.
 - Album art, synced lyrics from [LRCLIB](https://lrclib.net) and a live
   waveform while music plays. A new song shows its title and artist for a
   few seconds. With nothing playing, the notch shows today's date.
+- A running timer as a ring with the minutes left, in the waveform's place
+  (with nothing playing, in the date's).
 - Desktop dots on the left (click or scroll to switch desktop) and a
   24-hour clock on the right.
 - Short alerts in the notch in place of KDE's pop-ups: the volume, the
@@ -29,9 +31,10 @@ Move the pointer onto it and a control center opens below it.
 
 **In the control center**
 
-- Clock, calendar and weather. The weather's place is the one set in KDE's
-  Weather Report widget (BBC's hourly forecast for it), else
-  [wttr.in](https://wttr.in) guesses it from your IP.
+- Clock, calendar and weather. Click the big clock for a timer. The
+  weather's place is the one set in KDE's Weather Report widget (BBC's
+  hourly forecast for it), else [wttr.in](https://wttr.in) guesses it from
+  your IP.
 - A media card in the cover's colours, with a seek bar, shuffle and repeat,
   and arrows to switch between players. A title too long for it slides
   slowly back and forth.
