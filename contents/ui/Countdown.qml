@@ -1,0 +1,100 @@
+pragma Singleton
+
+import QtQuick
+
+// the countdown timer: set in the control center (TimerPanel, opened from
+// the big clock), shown in the notch (TimerRing). it counts from the moment
+// it ends, not by adding up ticks, so it never drifts and a suspend in
+// between is caught up at once. nothing ticks while no timer runs: one
+// single-shot Timer is set for the next moment the whole seconds left
+// change, as Lyrics does for its lines. not kept across a plasmashell
+// restart
+QtObject {
+    id: root
+
+    // the length it was started with, plus any minute added, in ms (the
+    // ring's full circle); 0 = no timer
+    property double total: 0
+    // while running: when it ends, on Date.now()'s clock
+    property double endsAt: 0
+    property bool paused: false
+    // ms left, refreshed as each second goes
+    property double left: 0
+
+    readonly property bool active: root.total > 0
+    readonly property int secondsLeft: Math.ceil(root.left / 1000)
+    // how much of the ring is still there, 1 → 0
+    readonly property real fraction: root.total > 0 ? Math.max(0, Math.min(1, root.left / root.total)) : 0
+    // the most it can be set to: two digits of minutes
+    readonly property int maxSeconds: 99 * 60
+
+    // it ran out (not cancelled): Alerts shows it
+    signal finished
+
+    readonly property Timer tick: Timer {
+        repeat: false
+        onTriggered: root.update()
+    }
+
+    function start(seconds: int): void {
+        const ms = Math.max(1, Math.min(root.maxSeconds, seconds)) * 1000;
+        root.total = ms;
+        root.paused = false;
+        root.endsAt = Date.now() + ms;
+        root.update();
+    }
+
+    function pause(): void {
+        if (!root.active || root.paused)
+            return;
+        root.update();
+        root.tick.stop();
+        root.paused = true;
+    }
+
+    function resume(): void {
+        if (!root.active || !root.paused)
+            return;
+        root.endsAt = Date.now() + root.left;
+        root.paused = false;
+        root.update();
+    }
+
+    function cancel(): void {
+        root.tick.stop();
+        root.total = 0;
+        root.paused = false;
+        root.left = 0;
+    }
+
+    // add time to a running or paused timer, up to maxSeconds left. the
+    // ring's circle grows with it when it would go past full
+    function add(seconds: int): void {
+        if (!root.active)
+            return;
+        const ms = Math.min(root.maxSeconds * 1000, root.left + seconds * 1000);
+        root.left = ms;
+        root.total = Math.max(root.total, ms);
+        if (!root.paused) {
+            root.endsAt = Date.now() + ms;
+            root.update();
+        }
+    }
+
+    // what's left now, and the timer for the next whole second
+    function update(): void {
+        if (!root.active || root.paused)
+            return;
+        const ms = root.endsAt - Date.now();
+        if (ms <= 0) {
+            root.cancel();
+            root.finished();
+            return;
+        }
+        root.left = ms;
+        // the seconds shown are rounded up: they change when what's left
+        // reaches the next whole second down
+        root.tick.interval = Math.max(1, ms - (Math.ceil(ms / 1000) - 1) * 1000);
+        root.tick.restart();
+    }
+}
