@@ -4,7 +4,8 @@ import QtQuick
 import QtQuick.Shapes
 import "."
 
-// the timer in the notch: its time left (m:ss) in a capsule whose own
+// a running timer on the panel, right of the island's clock (CompactPill):
+// its time left (m:ss) in a capsule whose own
 // outline is the progress, emptying clockwise from the top's middle like a
 // clock's hand (the control center's TimerRing does the same around a
 // circle). the time gone stays as a faint track; dim while paused. steps

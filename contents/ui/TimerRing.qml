@@ -7,8 +7,8 @@ import "."
 // the countdown (Countdown.qml) as a ring that empties clockwise from the
 // top, with what's left inside (TimerPanel sets the label to m:ss; by
 // default the minutes, rounded up, then the seconds in the last minute).
-// big in TimerPanel; the notch shows the time as text and its own edge as
-// the ring (NotchShape.edge). dim while paused. a Shape with CurveRenderer:
+// big in TimerPanel; on the panel the timer is a capsule instead
+// (TimerPill). dim while paused. a Shape with CurveRenderer:
 // antialiased without a layer (hard rule 3)
 Item {
     id: root

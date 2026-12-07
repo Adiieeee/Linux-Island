@@ -244,19 +244,20 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   wakes. One single-shot `Timer` per whole second shown (as `Lyrics` does
   per line); nothing ticks while no timer runs. Not kept across a
   plasmashell restart.
-- In the notch, `TimerPill` (the time left, m:ss, in a capsule whose
-  outline is the progress, emptying clockwise from the top like the ring
-  did) takes the waveform's place while a song plays
-  (`CompactPill.timerOn`; `LiveWave` stops listening), and the date's
-  with no song (mode `"timer"`). Its width is the digits all zeros, so the
-  notch only resizes when a digit is added or dropped. Being wider than
-  the waveform, it would push the middle off centre: while it shows, both
-  sides take the wider one (`leftSide`/`rightSide` from `artSide` and
-  `waveSide`), so the notch grows and the lyric or ♪ stays mid-screen. It steps with the
+- On the panel, `TimerPill` (the time left, m:ss, in a capsule whose
+  outline is the progress, emptying clockwise from the top like a clock's
+  hand) sits right of the island's clock, outside the notch, so the
+  waveform stays. `CompactPill.rightWidth` counts it, and since both sides
+  are as wide as the wider one, the left side grows with it and the notch
+  stays centred. Its width is the digits all zeros. It steps with the
   countdown, once a second, unanimated: a running animation redraws the
   panel at the display's rate. The control center's `TimerRing` eases
-  instead (only while it's open). The user turned down a ring in the
-  notch, then the notch's own edge as the progress.
+  instead (only while it's open). Not on the floating notch over a game
+  (no clock there); the "done" alert still shows.
+- Tried and dropped by the user: a ring in the waveform's place, the
+  notch's own edge as the progress, and the capsule inside the notch
+  (in the waveform's place, the notch widened on both sides to keep the
+  lyric centred).
 - **The notch's white outline** came out of that edge experiment: the
   user liked the outlined notch, so `NotchShape` always draws it.
   `edge(f)` builds SVG path data half a line width inside the outline,

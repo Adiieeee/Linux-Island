@@ -4,8 +4,8 @@ import QtQuick
 import "."
 
 // the countdown timer: set in the control center (TimerPanel, opened from
-// the big clock), shown in the notch (its time, and its progress along the
-// notch's edge: CompactPill, NotchShape). it counts from the moment
+// the big clock), shown on the panel right of the island's clock
+// (TimerPill, in CompactPill). it counts from the moment
 // it ends, not by adding up ticks, so it never drifts and a suspend in
 // between is caught up at once. nothing ticks while no timer runs: one
 // single-shot Timer is set for the next moment the whole seconds left

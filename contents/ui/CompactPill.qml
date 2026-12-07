@@ -7,15 +7,14 @@ import org.kde.plasma.private.mpris as Mpris
 import "."
 
 // píldora colapsada, la parte que vive dentro del panel de plasma
-// desktop dots · notch · clock. the notch hangs from the screen edge
+// desktop dots · notch · clock · timer. the notch hangs from the screen edge
 // (NotchShape): album art · middle · waveform while something plays or is
 // paused, just today's date otherwise. the middle is the date, a new song's
 // title and artist, or the lyric line being sung (both wider,
-// Theme.lyricsWidth). a running timer (Countdown) shows its time left in
-// a capsule whose outline empties as it runs (TimerPill), in the
-// waveform's place, or the date's with no song; file copies and downloads
-// in progress (Jobs) draw a line along the notch's bottom. a white line
-// runs along the notch's edge (NotchShape). the dots and the clock sit outside it, on the panel.
+// Theme.lyricsWidth). file copies and downloads in progress (Jobs) draw a
+// line along the notch's bottom; a white line runs along its edge
+// (NotchShape). the dots, the clock and a running timer's capsule
+// (TimerPill) sit outside it, on the panel.
 // as wide as its content, so main.qml can reserve exactly what is drawn,
 // and as tall as the panel itself
 Item {
@@ -104,14 +103,10 @@ Item {
     // the line on show stay as they are, and the waveform resting dim says
     // it's paused
     // "alert" (Alerts.qml: the volume, ...) comes before all of these, with
-    // or without a song: the art and the waveform stay, the line goes.
-    // "timer": a countdown with no song, its time left in place of the
-    // date. with a song it has the waveform's place instead (timerOn)
+    // or without a song: the art and the waveform stay, the line goes
     readonly property string mode: {
         if (Alerts.showing)
             return "alert";
-        if (!root.media && Countdown.active)
-            return "timer";
         if (!root.media || !Lyrics.enabled || root.untitled)
             return "date";
         if (root.peeking)
@@ -169,8 +164,6 @@ Item {
             return Theme.lyricsWidth;
         if (root.mode === "alert")
             return Theme.alertWidth;
-        if (root.mode === "timer")
-            return root.timerWidth;
         return Theme.noteWidth;
     }
 
@@ -223,21 +216,8 @@ Item {
 
     // what the art and the waveform take on each side, or the padding beside
     // a lone date
-    readonly property real artSide: root.ear + (root.media ? root.inset + root.tile + root.gap : root.padding)
-    readonly property real waveSide: root.ear + (root.media ? root.edge + root.rightTile + root.gap : root.padding)
-    // the timer's capsule is wider than the waveform: both sides then take
-    // the wider one and the notch grows, so the middle (the lyric line, ♪,
-    // ♫) stays its centre, in the middle of the screen. the art keeps its
-    // place; the room goes between it and the middle
-    readonly property real leftSide: root.timerOn ? Math.max(root.artSide, root.waveSide) : root.artSide
-    readonly property real rightSide: root.timerOn ? Math.max(root.artSide, root.waveSide) : root.waveSide
-    // the waveform's square, or the timer's capsule in its place
-    readonly property real rightTile: root.timerOn ? root.timerWidth : root.tile
-
-    // the timer's capsule (TimerPill): in the middle with no song, in the
-    // waveform's place with one. as wide as its digits all zeros, so the
-    // notch doesn't move as they change
-    readonly property real timerWidth: timerPill.implicitWidth
+    readonly property real leftSide: root.ear + (root.media ? root.inset + root.tile + root.gap : root.padding)
+    readonly property real rightSide: root.ear + (root.media ? root.edge + root.tile + root.gap : root.padding)
 
     // the notch itself, animated as its content changes; notchTarget is
     // where it's heading (the floating notch's window takes the larger of
@@ -255,11 +235,14 @@ Item {
 
     // ── outside the notch ──
     // the desktop dots on its left and the clock on its right, on the panel
-    // itself. both sides are as wide as the wider of the two (the narrower
-    // one gets empty space at its outer end), so the notch, and the popup
-    // that opens under the whole widget, stay in the middle of the screen
+    // itself, and a running timer's capsule right of the clock. both sides
+    // are as wide as the wider of the two (the narrower one gets empty
+    // space at its outer end), so the notch, and the popup that opens under
+    // the whole widget, stay in the middle of the screen: a timer widens
+    // the left side too
     readonly property int sideGap: 12
-    readonly property real sideWidth: root.notchOnly ? 0 : Math.max(dots.implicitWidth, clock.implicitWidth) + root.sideGap
+    readonly property real rightWidth: clock.implicitWidth + (Countdown.active ? Theme.timerGap + timerPill.implicitWidth : 0)
+    readonly property real sideWidth: root.notchOnly ? 0 : Math.max(dots.implicitWidth, root.rightWidth) + root.sideGap
 
     // just the notch, without the dots and the clock: the copy that floats
     // over a fullscreen game (main.qml). the two aren't even created then,
@@ -314,17 +297,20 @@ Item {
         sourceComponent: Clock {}
     }
 
-    // a countdown runs while a song plays or is paused: its time takes the
-    // waveform's place
-    readonly property bool timerOn: root.media && Countdown.active
+    // ── a running timer: its time left in a capsule whose outline empties
+    // as it runs, right of the clock ──
+    TimerPill {
+        id: timerPill
+        visible: !root.notchOnly && Countdown.active
+        anchors.left: clock.right
+        anchors.leftMargin: Theme.timerGap
+        anchors.verticalCenter: clock.verticalCenter
+    }
 
-    // art and waveform come in and out together with the width; the
-    // waveform and the timer's ring swap the same way
+    // art and waveform come in and out together with the width
     component MediaPart: Item {
-        property bool shown: root.media
-
-        opacity: shown ? 1 : 0
-        scale: shown ? 1 : 0.6
+        opacity: root.media ? 1 : 0
+        scale: root.media ? 1 : 0.6
         visible: opacity > 0
 
         Behavior on opacity {
@@ -515,16 +501,6 @@ Item {
                 }
             }
 
-            // a countdown with no song: the time left, in its capsule
-            Layer {
-                on: root.mode === "timer"
-
-                TimerPill {
-                    id: timerPill
-                    anchors.centerIn: parent
-                }
-            }
-
             Layer {
                 on: root.mode === "alert"
 
@@ -536,9 +512,7 @@ Item {
         }
 
         // ── waveform: the real level of what the speakers play ──
-        // it stops listening while the timer's capsule has its place
         MediaPart {
-            shown: root.media && !root.timerOn
             anchors.right: parent.right
             anchors.rightMargin: root.ear + root.edge
             anchors.verticalCenter: parent.verticalCenter
@@ -548,22 +522,7 @@ Item {
 
             LiveWave {
                 anchors.fill: parent
-                live: root.media && root.isPlaying && !root.asleep && !root.timerOn
-            }
-        }
-
-        // ── the timer's capsule, in the waveform's place ──
-        MediaPart {
-            shown: root.timerOn
-            anchors.right: parent.right
-            anchors.rightMargin: root.ear + root.edge
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: -Theme.middleLift
-            width: root.timerWidth
-            height: root.tile
-
-            TimerPill {
-                anchors.centerIn: parent
+                live: root.media && root.isPlaying && !root.asleep
             }
         }
 
