@@ -249,7 +249,10 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   did) takes the waveform's place while a song plays
   (`CompactPill.timerOn`; `LiveWave` stops listening), and the date's
   with no song (mode `"timer"`). Its width is the digits all zeros, so the
-  notch only resizes when a digit is added or dropped. It steps with the
+  notch only resizes when a digit is added or dropped. Being wider than
+  the waveform, it would push the middle off centre: while it shows, both
+  sides take the wider one (`leftSide`/`rightSide` from `artSide` and
+  `waveSide`), so the notch grows and the lyric or ♪ stays mid-screen. It steps with the
   countdown, once a second, unanimated: a running animation redraws the
   panel at the display's rate. The control center's `TimerRing` eases
   instead (only while it's open). The user turned down a ring in the

@@ -223,8 +223,14 @@ Item {
 
     // what the art and the waveform take on each side, or the padding beside
     // a lone date
-    readonly property real leftSide: root.ear + (root.media ? root.inset + root.tile + root.gap : root.padding)
-    readonly property real rightSide: root.ear + (root.media ? root.edge + root.rightTile + root.gap : root.padding)
+    readonly property real artSide: root.ear + (root.media ? root.inset + root.tile + root.gap : root.padding)
+    readonly property real waveSide: root.ear + (root.media ? root.edge + root.rightTile + root.gap : root.padding)
+    // the timer's capsule is wider than the waveform: both sides then take
+    // the wider one and the notch grows, so the middle (the lyric line, ♪,
+    // ♫) stays its centre, in the middle of the screen. the art keeps its
+    // place; the room goes between it and the middle
+    readonly property real leftSide: root.timerOn ? Math.max(root.artSide, root.waveSide) : root.artSide
+    readonly property real rightSide: root.timerOn ? Math.max(root.artSide, root.waveSide) : root.waveSide
     // the waveform's square, or the timer's capsule in its place
     readonly property real rightTile: root.timerOn ? root.timerWidth : root.tile
 
