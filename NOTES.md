@@ -259,6 +259,22 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
 - Offscreen tests of it: put a stub `pw-play` first in `PATH`, or the
   alarm really rings.
 
+## Copy and download progress
+
+- `Jobs` is a second `NM.Notifications` with `showNotifications: false`,
+  `showJobs: true`: Plasma's job tracker, which Dolphin (KIO) and the
+  browser (Plasma Integration) report to. Its `jobsPercentage` already
+  merges every running job; `activeJobsCount` says whether any runs.
+  Nothing polls.
+- `JobLine` draws it along the notch's edge between its round corners,
+  `Theme.jobLineInset` in (on top for a bottom panel). When the last job
+  ends it runs to full, holds `Theme.jobDoneHold`, then fades; no alert.
+  The fill only eases while fully shown, so a new job's line doesn't
+  start by shrinking from the last one's full width.
+- Can't be tested with real jobs outside plasmashell: the job server's
+  DBus name belongs to plasmashell, so a model in the `qml` tool never
+  gets any. Offscreen, set `JobLine.running`/`fraction` by hand.
+
 ## Notifications
 
 - Plasma removes a notification from its history when the app closes it

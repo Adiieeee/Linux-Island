@@ -12,7 +12,8 @@ import "."
 // paused, just today's date otherwise. the middle is the date, a new song's
 // title and artist, or the lyric line being sung (both wider,
 // Theme.lyricsWidth). a running timer (Countdown) takes the waveform's
-// place, or the date's with no song. the dots and the clock sit outside it, on the panel.
+// place, or the date's with no song; file copies and downloads in
+// progress (Jobs) draw a line along the notch's edge. the dots and the clock sit outside it, on the panel.
 // as wide as its content, so main.qml can reserve exactly what is drawn,
 // and as tall as the panel itself
 Item {
@@ -573,6 +574,20 @@ Item {
                 anchors.fill: parent
                 size: root.tile
             }
+        }
+
+        // ── file copies and downloads: a line along the notch's edge ──
+        // between its round corners, under the art and the waveform
+        JobLine {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: root.ear + Theme.notchCorner
+            anchors.rightMargin: root.ear + Theme.notchCorner
+            anchors.bottom: root.bottomEdge ? undefined : parent.bottom
+            anchors.top: root.bottomEdge ? parent.top : undefined
+            anchors.bottomMargin: Theme.jobLineInset
+            anchors.topMargin: Theme.jobLineInset
+            height: Theme.jobLineHeight
         }
 
         // only the notch opens the popup; the dots and the empty sides don't.

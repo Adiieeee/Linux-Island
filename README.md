@@ -17,6 +17,7 @@ Move the pointer onto it and a control center opens below it.
   few seconds. With nothing playing, the notch shows today's date.
 - A running timer as a ring with the minutes left, in the waveform's place
   (with nothing playing, in the date's).
+- A thin line along the notch's edge while files copy or download.
 - Desktop dots on the left (click or scroll to switch desktop) and a
   24-hour clock on the right.
 - Short alerts in the notch in place of KDE's pop-ups: the volume, the

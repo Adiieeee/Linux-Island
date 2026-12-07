@@ -43,7 +43,7 @@ Item {
         // the time gone, faint
         ShapePath {
             fillColor: "transparent"
-            strokeColor: Qt.alpha(Theme.fg, Theme.timerTrackAlpha)
+            strokeColor: Qt.alpha(Theme.fg, Theme.notchTrackAlpha)
             strokeWidth: root.thickness
 
             PathAngleArc {
