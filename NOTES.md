@@ -262,6 +262,15 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   alert there after `Theme.alertOverGameMs`.
 - Offscreen tests of it: put a stub `pw-play` first in `PATH`, or the
   alarm really rings.
+- **Typing the time** (`TimerPanel`): the digits are a `TextInput` that
+  takes minutes or `m:ss` (`Countdown.parse`, up to 99:59; no dot, "1.5"
+  read as 1:05 surprised). Until it has focus, a `MouseArea` over it takes
+  the first click and selects everything, so typing replaces the time.
+  While it has focus, `ExpandedPanel.typing` keeps the control center
+  open (as for the Wi-Fi password), so every other button (−, +, a
+  preset, Start) drops its focus. Start and Enter read what was typed;
+  Esc and an unreadable time put the field back. `qmltestrunner` drives
+  it offscreen (`mouseClick`, `keyClick`).
 
 ## Copy and download progress
 

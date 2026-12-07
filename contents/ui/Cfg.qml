@@ -192,7 +192,8 @@ QtObject {
             "Reanudar": ["Reanudar", "Resume"],
             "Cancelar": ["Cancelar", "Cancel"],
             "min": ["min", "min"],
-            "1 min": ["1 min", "1 min"]
+            "1 min": ["1 min", "1 min"],
+            "Minutos o m:ss · Enter para iniciar": ["Minutos o m:ss · Enter para iniciar", "Minutes or m:ss · Enter to start"]
         })
 
     function t(clave) {

@@ -28,8 +28,8 @@ QtObject {
     readonly property string clock: Math.floor(root.secondsLeft / 60) + ":" + String(root.secondsLeft % 60).padStart(2, "0")
     // how much of the ring is still there, 1 → 0
     readonly property real fraction: root.total > 0 ? Math.max(0, Math.min(1, root.left / root.total)) : 0
-    // the most it can be set to: two digits of minutes
-    readonly property int maxSeconds: 99 * 60
+    // the most it can be set to: 99:59
+    readonly property int maxSeconds: 99 * 60 + 59
 
     // it ran out (not cancelled): Alerts shows it
     signal finished
@@ -91,6 +91,21 @@ QtObject {
             root.endsAt = Date.now() + ms;
             root.update();
         }
+    }
+
+    // a typed length in seconds, or -1: minutes ("25"), or minutes and
+    // seconds after a colon ("1:30", ":45", "5:"). seconds past 59
+    // don't read; past maxSeconds it's maxSeconds
+    function parse(text: string): int {
+        const m = /^\s*(\d*)(?::(\d*))?\s*$/.exec(text ?? "");
+        if (!m || (m[1] === "" && (m[2] ?? "") === ""))
+            return -1;
+        const min = m[1] === "" ? 0 : parseInt(m[1], 10);
+        const sec = (m[2] ?? "") === "" ? 0 : parseInt(m[2], 10);
+        if (sec > 59)
+            return -1;
+        const total = min * 60 + sec;
+        return total > 0 ? Math.min(root.maxSeconds, total) : -1;
     }
 
     // what's left now, and the timer for the next whole second

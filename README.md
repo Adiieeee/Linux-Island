@@ -33,10 +33,10 @@ Move the pointer onto it and a control center opens below it.
 
 **In the control center**
 
-- Clock, calendar and weather. Click the big clock for a timer. The
-  weather's place is the one set in KDE's Weather Report widget (BBC's
-  hourly forecast for it), else [wttr.in](https://wttr.in) guesses it from
-  your IP.
+- Clock, calendar and weather. Click the big clock for a timer: type the
+  minutes (or m:ss) or pick a preset. The weather's place is the one set in
+  KDE's Weather Report widget (BBC's hourly forecast for it), else
+  [wttr.in](https://wttr.in) guesses it from your IP.
 - A media card in the cover's colours, with a seek bar, shuffle and repeat,
   and arrows to switch between players. A title too long for it slides
   slowly back and forth.
