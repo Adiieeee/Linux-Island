@@ -233,6 +233,32 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
 - Offscreen tests draw `Kirigami.ShadowedImage` as a white box; a plain
   `Image` draws fine there. In plasmashell both work.
 
+## Timer
+
+- `Countdown` counts from `endsAt` (`Date.now()`), not by adding up ticks:
+  no drift, and a suspend in between ends it as soon as the machine
+  wakes. One single-shot `Timer` per whole second shown (as `Lyrics` does
+  per line); nothing ticks while no timer runs. Not kept across a
+  plasmashell restart.
+- In the notch, `TimerRing` takes the waveform's place while a song plays
+  (`CompactPill.timerOn`, and `LiveWave` stops listening), mirrored on the
+  album art's position; with no song the middle's mode is `"timer"`. The
+  ring eases between the once-a-second steps (`Behavior`, durMedium), so
+  it's never a running animation.
+- Running out: `Exec.run` plays Ocean's `alarm-clock-elapsed.oga` with
+  `pw-play` (paplay as fallback), even in Do Not Disturb, and `Alerts`
+  shows `"timer"` with `ms` 0, which has no hide timer. It goes when the
+  notch is entered (`CompactPill` calls `Alerts.dismissTimer()`; the
+  panel's notch opens the control center, whose `paused` clears it too).
+  An alert in between shows for its time, then `hide()` brings the
+  timer's back (`timerRinging`). Ran out with the control center open:
+  only the sound.
+- Over a fullscreen game with `alertOnly`, the floating notch lets the
+  pointer through, so it can't be touched: main.qml dismisses the timer's
+  alert there after `Theme.alertOverGameMs`.
+- Offscreen tests of it: put a stub `pw-play` first in `PATH`, or the
+  alarm really rings.
+
 ## Notifications
 
 - Plasma removes a notification from its history when the app closes it

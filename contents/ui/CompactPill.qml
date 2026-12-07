@@ -578,14 +578,17 @@ Item {
         // only the notch opens the popup; the dots and the empty sides don't.
         // entering it opens it at once. clicks do nothing: no buttons are
         // accepted (they fall through to the panel), and the pointer stays
-        // the plain arrow, since there's nothing to click
+        // the plain arrow, since there's nothing to click. touching it is
+        // also what puts away a timer's "done" alert
         MouseArea {
             id: notchMa
             anchors.fill: parent
             hoverEnabled: true
             acceptedButtons: Qt.NoButton
-            onEntered: if (root.hoverArmed)
-                root.openRequested()
+            onEntered: if (root.hoverArmed) {
+                Alerts.dismissTimer();
+                root.openRequested();
+            }
             onExited: root.hoverArmed = true
         }
     }

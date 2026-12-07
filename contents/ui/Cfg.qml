@@ -186,6 +186,7 @@ QtObject {
             "Al empezar, hacé clic en la ventana": ["Al empezar, hacé clic en la ventana", "After starting, click the window"],
             // the timer (TimerPanel)
             "TEMPORIZADOR": ["TEMPORIZADOR", "TIMER"],
+            "Temporizador terminado": ["Temporizador terminado", "Timer done"],
             "Iniciar": ["Iniciar", "Start"],
             "Pausar": ["Pausar", "Pause"],
             "Reanudar": ["Reanudar", "Resume"],

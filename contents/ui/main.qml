@@ -358,6 +358,14 @@ PlasmoidItem {
             id: alertFade
             interval: Theme.durMedium
         }
+
+        // a timer's "done" stays until the notch is touched, but this notch
+        // lets the pointer through: over the game it goes after a while
+        Timer {
+            interval: Theme.alertOverGameMs
+            running: gameNotch.visible && gameNotch.alertOnly && Alerts.kind === "timer"
+            onTriggered: Alerts.dismissTimer()
+        }
         Connections {
             target: Alerts
             function onShowingChanged() {

@@ -13,9 +13,9 @@ import "alerts.js" as AlertsLib
 
 // short alerts in the notch, in place of KDE's on-screen display: the
 // volume, the output device, the microphone's mute, the brightness keys,
-// the clipboard, Bluetooth devices, the charger, a low battery and a saved
-// recording. one alert at a time: a new one takes over at once, and the
-// same level changing again only updates it. every source is live
+// the clipboard, Bluetooth devices, the charger, a low battery, a saved
+// recording and a timer that ran out. one alert at a time: a new one takes
+// over at once, and the same level changing again only updates it. every source is live
 // (signals from Plasma's own models), nothing polls. CompactPill shows
 // Alerts.showing in its middle (AlertView)
 QtObject {
@@ -23,7 +23,7 @@ QtObject {
 
     // ── the alert on show ──
     // kind: "" (none), "volume", "output", "mic", "brightness",
-    // "clipboard", "bluetooth", "charger", "battery", "record".
+    // "clipboard", "bluetooth", "charger", "battery", "record", "timer".
     // icon: a Material Symbols name; image: a picture in its place (a
     // copied image). text: the line for an alert that isn't a level.
     // value: a level's bar, 0..1 of its whole range, or -1 for no bar;
@@ -42,10 +42,13 @@ QtObject {
     readonly property bool showing: root.kind !== ""
 
     // the control center is open (main.qml): its sliders already show
-    // every level, so nothing alerts, and an alert on show goes
+    // every level, so nothing alerts, and an alert on show goes. a timer's
+    // alert goes for good: opening it is how the notch gets touched
     property bool paused: false
-    onPausedChanged: if (root.paused)
-        root.hide()
+    onPausedChanged: if (root.paused) {
+        root.timerRinging = false;
+        root.hide();
+    }
 
     // the sources' first values after the widget starts aren't changes
     property bool armed: false
@@ -60,7 +63,8 @@ QtObject {
     }
 
     // props: any of icon, image, text, value, boostFrom, valueText, dim,
-    // critical; the ones left out go back to their defaults
+    // critical; the ones left out go back to their defaults. ms 0: it stays
+    // until something hides it (the timer's)
     function show(kind: string, props, ms: int): void {
         if (!root.armed || root.paused || !root.allowed(kind))
             return;
@@ -73,8 +77,12 @@ QtObject {
         root.dim = props.dim ?? false;
         root.critical = props.critical ?? false;
         root.kind = kind;
-        root.hideTimer.interval = ms;
-        root.hideTimer.restart();
+        if (ms > 0) {
+            root.hideTimer.interval = ms;
+            root.hideTimer.restart();
+        } else {
+            root.hideTimer.stop();
+        }
     }
 
     // each kind has its own switch in the settings (Cfg.alert...)
@@ -102,9 +110,12 @@ QtObject {
         return true;
     }
 
+    // an alert that passed over a timer's comes back to it
     function hide(): void {
         root.hideTimer.stop();
         root.kind = "";
+        if (root.timerRinging && !root.paused)
+            root.timerAlert();
     }
 
     // ── volume ──
@@ -384,5 +395,39 @@ QtObject {
             valueText: Math.round(level * 100) + "%",
             dim: source.muted
         }, Theme.alertLevelMs);
+    }
+
+    // ── timer ──
+    // a countdown that ran out (Countdown.qml, which also rings): it stays
+    // until the pointer touches the notch (CompactPill calls dismissTimer;
+    // the panel's notch opens the control center, which hides it too). an
+    // alert that comes meanwhile shows for its time, then this one is back.
+    // ran out with the control center open: only the sound, the timer
+    // panel is right there
+    property bool timerRinging: false
+
+    readonly property Connections countdownWatch: Connections {
+        target: Countdown
+        function onFinished() {
+            if (root.paused)
+                return;
+            root.timerRinging = true;
+            root.timerAlert();
+        }
+    }
+
+    function timerAlert(): void {
+        root.show("timer", {
+            icon: "timer",
+            text: Cfg.t("Temporizador terminado")
+        }, 0);
+    }
+
+    function dismissTimer(): void {
+        if (!root.timerRinging)
+            return;
+        root.timerRinging = false;
+        if (root.kind === "timer")
+            root.hide();
     }
 }

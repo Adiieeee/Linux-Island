@@ -142,6 +142,10 @@ QtObject {
     readonly property int alertLevelMs: 2000
     readonly property int alertClipMs: 2500
     readonly property int alertMs: 3000
+    // a timer's "done" stays until the notch is touched, except over a
+    // fullscreen game with the notch only up for alerts (it lets the
+    // pointer through): there it goes after this long
+    readonly property int alertOverGameMs: 10000
     // nothing alerts this soon after the widget starts: every source
     // reports its first values then, and those aren't changes
     readonly property int alertArmDelay: 3000

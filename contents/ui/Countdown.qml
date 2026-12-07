@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import "."
 
 // the countdown timer: set in the control center (TimerPanel, opened from
 // the big clock), shown in the notch (TimerRing). it counts from the moment
@@ -32,6 +33,11 @@ QtObject {
 
     // it ran out (not cancelled): Alerts shows it
     signal finished
+
+    // KDE's alarm sound (Ocean, else the freedesktop theme's), rung once
+    // when it runs out, through PipeWire, else PulseAudio. even in Do Not
+    // Disturb: the user set it
+    readonly property string soundCmd: 'f=/usr/share/sounds/ocean/stereo/alarm-clock-elapsed.oga; [ -e "$f" ] || f=/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga; pw-play "$f" || paplay "$f"'
 
     readonly property Timer tick: Timer {
         repeat: false
@@ -94,6 +100,7 @@ QtObject {
         const ms = root.endsAt - Date.now();
         if (ms <= 0) {
             root.cancel();
+            Exec.run(root.soundCmd);
             root.finished();
             return;
         }
