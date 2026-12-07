@@ -11,9 +11,10 @@ import "."
 // (NotchShape): album art · middle · waveform while something plays or is
 // paused, just today's date otherwise. the middle is the date, a new song's
 // title and artist, or the lyric line being sung (both wider,
-// Theme.lyricsWidth). a running timer (Countdown) takes the waveform's
-// place, or the date's with no song; file copies and downloads in
-// progress (Jobs) draw a line along the notch's edge. the dots and the clock sit outside it, on the panel.
+// Theme.lyricsWidth). a running timer (Countdown) shows its time left in
+// the waveform's place, or the date's with no song, and the notch's own
+// edge empties as it runs; file copies and downloads in progress (Jobs)
+// draw a line along the notch's bottom. the dots and the clock sit outside it, on the panel.
 // as wide as its content, so main.qml can reserve exactly what is drawn,
 // and as tall as the panel itself
 Item {
@@ -103,7 +104,7 @@ Item {
     // it's paused
     // "alert" (Alerts.qml: the volume, ...) comes before all of these, with
     // or without a song: the art and the waveform stay, the line goes.
-    // "timer": a countdown with no song, its ring and time in place of the
+    // "timer": a countdown with no song, its time left in place of the
     // date. with a song it has the waveform's place instead (timerOn)
     readonly property string mode: {
         if (Alerts.showing)
@@ -168,7 +169,7 @@ Item {
         if (root.mode === "alert")
             return Theme.alertWidth;
         if (root.mode === "timer")
-            return timerRow.implicitWidth;
+            return timerMetrics.advanceWidth;
         return Theme.noteWidth;
     }
 
@@ -222,7 +223,29 @@ Item {
     // what the art and the waveform take on each side, or the padding beside
     // a lone date
     readonly property real leftSide: root.ear + (root.media ? root.inset + root.tile + root.gap : root.padding)
-    readonly property real rightSide: root.ear + (root.media ? root.edge + root.tile + root.gap : root.padding)
+    readonly property real rightSide: root.ear + (root.media ? root.edge + root.rightTile + root.gap : root.padding)
+    // the waveform's square, or the timer's time in its place
+    readonly property real rightTile: root.timerOn ? timerMetrics.advanceWidth : root.tile
+
+    // the timer's time, as wide as its digits all zeros ("0:00", "00:00"),
+    // so the notch doesn't move as they change; in the middle with no
+    // song, in the waveform's place with one
+    TextMetrics {
+        id: timerMetrics
+        font.family: Theme.fontDots
+        font.features: Theme.numFeatures
+        font.pixelSize: Theme.bodySmall
+        font.weight: Font.Bold
+        text: Countdown.clock.replace(/[0-9]/g, "0")
+    }
+
+    component TimerTime: Text {
+        width: timerMetrics.advanceWidth
+        horizontalAlignment: Text.AlignHCenter
+        text: Countdown.clock
+        color: Countdown.paused ? Theme.fgFaint : Theme.fg
+        font: timerMetrics.font
+    }
 
     // the notch itself, animated as its content changes; notchTarget is
     // where it's heading (the floating notch's window takes the larger of
@@ -299,7 +322,7 @@ Item {
         sourceComponent: Clock {}
     }
 
-    // a countdown runs while a song plays or is paused: its ring takes the
+    // a countdown runs while a song plays or is paused: its time takes the
     // waveform's place
     readonly property bool timerOn: root.media && Countdown.active
 
@@ -361,6 +384,9 @@ Item {
         NotchShape {
             anchors.fill: parent
             flipped: root.bottomEdge
+            // a running timer: the edge is its progress
+            progress: Countdown.active ? Countdown.fraction : -1
+            progressColor: Countdown.paused ? Theme.fgFaint : Theme.fg
             tones: root.tones
             tint: Cfg.tintIsland && root.media && artImg.status === Image.Ready ? 1 : 0
         }
@@ -500,40 +526,12 @@ Item {
                 }
             }
 
-            // a countdown with no song: a small ring and the time left
+            // a countdown with no song: the time left
             Layer {
                 on: root.mode === "timer"
 
-                Row {
-                    id: timerRow
+                TimerTime {
                     anchors.centerIn: parent
-                    spacing: 6
-
-                    TimerRing {
-                        anchors.verticalCenter: parent.verticalCenter
-                        size: 14
-                        showLabel: false
-                    }
-
-                    // as wide as "00:00", so the notch keeps its width
-                    // as the digits change
-                    TextMetrics {
-                        id: timerMetrics
-                        font: timerText.font
-                        text: Countdown.clock.replace(/[0-9]/g, "0")
-                    }
-
-                    Text {
-                        id: timerText
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: timerMetrics.advanceWidth
-                        text: Countdown.clock
-                        color: Countdown.paused ? Theme.fgFaint : Theme.fg
-                        font.family: Theme.fontDots
-                        font.features: Theme.numFeatures
-                        font.pixelSize: Theme.bodySmall
-                        font.weight: Font.Bold
-                    }
                 }
             }
 
@@ -548,7 +546,7 @@ Item {
         }
 
         // ── waveform: the real level of what the speakers play ──
-        // it stops listening while the timer's ring has its place
+        // it stops listening while the timer's time has its place
         MediaPart {
             shown: root.media && !root.timerOn
             anchors.right: parent.right
@@ -564,20 +562,18 @@ Item {
             }
         }
 
-        // ── the timer's ring, in the waveform's place ──
-        // round like the album art, and placed as its mirror image
+        // ── the timer's time, in the waveform's place ──
         MediaPart {
             shown: root.timerOn
             anchors.right: parent.right
-            anchors.rightMargin: root.ear + root.inset + Theme.artNudge
+            anchors.rightMargin: root.ear + root.edge
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: -Theme.artLift
-            width: root.tile
+            anchors.verticalCenterOffset: -Theme.middleLift
+            width: timerMetrics.advanceWidth
             height: root.tile
 
-            TimerRing {
-                anchors.fill: parent
-                size: root.tile
+            TimerTime {
+                anchors.centerIn: parent
             }
         }
 

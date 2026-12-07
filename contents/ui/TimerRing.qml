@@ -5,11 +5,11 @@ import QtQuick.Shapes
 import "."
 
 // the countdown (Countdown.qml) as a ring that empties clockwise from the
-// top, with what's left inside: the minutes, rounded up, then the seconds
-// in the last minute. in the notch where the waveform goes while a song
-// plays, small and without a number beside the time in the notch's middle,
-// and big in TimerPanel. dim while paused, as the waveform is. a Shape with
-// CurveRenderer: antialiased without a layer (hard rule 3)
+// top, with what's left inside (TimerPanel sets the label to m:ss; by
+// default the minutes, rounded up, then the seconds in the last minute).
+// big in TimerPanel; the notch shows the time as text and its own edge as
+// the ring (NotchShape.edge). dim while paused. a Shape with CurveRenderer:
+// antialiased without a layer (hard rule 3)
 Item {
     id: root
 

@@ -187,6 +187,8 @@ QtObject {
     readonly property real notchTrackAlpha: 0.22
     // the jobs' line in the notch: its height, how far in from the notch's
     // edge, and how long it stays full once the last job ends
+    // the timer's line along the notch's edge (NotchShape.edge)
+    readonly property int timerEdge: 2
     readonly property int jobLineHeight: 2
     readonly property int jobLineInset: 3
     readonly property int jobDoneHold: 600
