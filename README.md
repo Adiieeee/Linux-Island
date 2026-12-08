@@ -4,7 +4,7 @@ A dynamic island for KDE Plasma 6, inspired by
 [impasto](https://github.com/andreumassanet/impasto) (Andreu Massanet's
 Quickshell shell for Hyprland) and brought to KDE as a Plasma widget.
 
-A black notch with a white outline in the middle of the panel shows what's
+A black notch in the middle of the panel shows what's
 playing: the album art, the lyric line being sung and a waveform that
 follows the real audio. Move the pointer onto it and a control center opens
 below it.

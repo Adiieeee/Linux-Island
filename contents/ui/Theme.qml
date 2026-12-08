@@ -185,8 +185,7 @@ QtObject {
     // line (JobLine), the part gone or still to come: fainter than a progress
     // bar's rest, so the rest stands out on the black notch
     readonly property real notchTrackAlpha: 0.22
-    // the white line along the notch's edge (NotchShape), and the timer's
-    // capsule's outline (TimerPill)
+    // the timer's capsule's outline (TimerPill)
     readonly property int edgeLine: 2
     // the timer's capsule on the panel, right of the clock: its height, the
     // room beside its digits, and its gap from the clock
@@ -194,7 +193,7 @@ QtObject {
     readonly property int timerPillPad: 10
     readonly property int timerGap: 8
     // the jobs' line in the notch: its height, how far in from the notch's
-    // edge (clear of the edge's white line by 2 px), and how long it stays
+    // edge, and how long it stays
     // full once the last job ends
     readonly property int jobLineHeight: 2
     readonly property int jobLineInset: 4

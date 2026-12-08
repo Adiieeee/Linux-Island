@@ -12,8 +12,7 @@ import "."
 // paused, just today's date otherwise. the middle is the date, a new song's
 // title and artist, or the lyric line being sung (both wider,
 // Theme.lyricsWidth). file copies and downloads in progress (Jobs) draw a
-// line along the notch's bottom; a white line runs along its edge
-// (NotchShape). the dots, the clock and a running timer's capsule
+// line along the notch's bottom. the dots, the clock and a running timer's capsule
 // (TimerPill) sit outside it, on the panel.
 // as wide as its content, so main.qml can reserve exactly what is drawn,
 // and as tall as the panel itself

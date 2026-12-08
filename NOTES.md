@@ -258,14 +258,12 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   notch's own edge as the progress, and the capsule inside the notch
   (in the waveform's place, the notch widened on both sides to keep the
   lyric centred).
-- **The notch's white outline** came out of that edge experiment: the
-  user liked the outlined notch, so `NotchShape` always draws it.
-  `edge(f)` builds SVG path data half a line width inside the outline,
-  `f` of each side from the bottom's middle (bottom, corner arc, side, ear
-  arc up to y 0; the ear's radius grows by the half width since its fill
-  is outside its circle), as one path from the left end to the right (two
-  runs meeting in the middle left a seam). Only `edge(1)` is used now.
-  `Theme.jobLineInset` keeps the jobs' line 2 px clear of it.
+- **The notch's white outline** came out of that edge experiment and
+  stayed for a while; the user later asked for it gone (2026-12-08), so
+  the notch is plain black again. Its `edge(f)` (SVG path data half a
+  line width inside the outline, `f` of each side from the bottom's
+  middle, one path from end to end since two runs left a seam at the
+  middle) is in git history (`1db32a3`) if it's ever wanted back.
 - Running out: `Exec.run` plays Ocean's `alarm-clock-elapsed.oga` with
   `pw-play` (paplay as fallback), even in Do Not Disturb, and `Alerts`
   shows `"timer"` with `ms` 0, which has no hide timer. It goes when the
