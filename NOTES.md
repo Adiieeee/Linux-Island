@@ -395,6 +395,15 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
 
 ## Other gotchas
 
+- The power panel is one row of buttons (icon over name, all as wide as
+  the widest name) on a sheet its own size: `PowerView` sets
+  `implicitWidth`, and `overlayBox` takes it when a panel does. It was a
+  title bar and a full-width row per action, which left a long empty
+  strip right of each name. No close button: a click on the dimmed
+  island closes it, as with every panel. `overlayBox` keeps its last
+  size after closing; falling back to the full size made a small sheet
+  grow while it faded out.
+
 - Text is white. Secondary text used to be grey (`fgDim` #B3B3B3, the
   media card's `mediaDim` #9A9A9A, the artist line at 85 %) and read as
   washed out; those tokens now equal `fg` and stay as names only, so the

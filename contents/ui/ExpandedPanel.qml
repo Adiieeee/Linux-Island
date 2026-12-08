@@ -514,8 +514,18 @@ Item {
                 Rectangle {
                     id: overlayBox
                     anchors.centerIn: parent
-                    width: parent.width
-                    height: Math.min(parent.height, overlayLoader.item ? overlayLoader.item.implicitHeight + 28 : parent.height)
+                    // as wide as the island, or as its panel when the panel
+                    // sets implicitWidth (the power one). after closing, the
+                    // last size holds while the sheet fades out: falling
+                    // back to the full size made it grow as it faded
+                    width: overlayLoader.item ? (overlayLoader.item.implicitWidth > 0 ? Math.min(parent.width, overlayLoader.item.implicitWidth + 28) : parent.width) : overlayBox.lastWidth
+                    height: overlayLoader.item ? Math.min(parent.height, overlayLoader.item.implicitHeight + 28) : overlayBox.lastHeight
+                    property real lastWidth: parent.width
+                    property real lastHeight: parent.height
+                    onWidthChanged: if (overlayLoader.item)
+                        overlayBox.lastWidth = overlayBox.width
+                    onHeightChanged: if (overlayLoader.item)
+                        overlayBox.lastHeight = overlayBox.height
                     radius: Theme.shapeLg
                     color: Theme.surface
                     border.width: 1

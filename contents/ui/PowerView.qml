@@ -13,237 +13,137 @@ Item {
 
     signal closed
 
-    // pasado esto se arrastra en vez de seguir estirando la isla
-    readonly property int listaMax: 344
-
-    // just the content: ExpandedPanel's overlay box already pads it by 14 px
-    // on every side. the old + 30 left an empty strip under the last row
-    implicitHeight: col.implicitHeight
+    // a short row of buttons on a sheet as wide as they are, centred over
+    // the island (ExpandedPanel sizes the sheet from implicitWidth). it was
+    // a title bar and one full-width row per action, which left a long
+    // empty strip right of each name. no title or close button: a click on
+    // the dimmed island around it closes it, as with every panel
+    implicitWidth: fila.implicitWidth
+    implicitHeight: fila.implicitHeight
 
     // typed, not var (hard rule 1). its canSuspend / canHibernate decide
-    // which rows show, and follow the machine live
+    // which buttons show, and follow the machine live
     readonly property Sessions.SessionManagement session: Sessions.SessionManagement {}
 
-    Item {
-        id: card
-        anchors.fill: parent
+    // every button as wide as the widest name needs, never under 76
+    readonly property real tileWidth: {
+        let w = 0;
+        for (let i = 0; i < fila.children.length; i++) {
+            const c = fila.children[i];
+            if (c.labelWidth !== undefined)
+                w = Math.max(w, c.labelWidth);
+        }
+        return Math.max(76, Math.ceil(w) + 20);
+    }
+
+    // ── one button: icon over its name ──
+    component Opcion: Rectangle {
+        id: op
+        property string icono: ""
+        property string titulo: ""
+        // ends the session or powers off: red icon
+        property bool pesada: false
+        readonly property real labelWidth: nombre.implicitWidth
+
+        // the button was clicked; each one's handler does its action
+        signal triggered
+
+        width: popup.tileWidth
+        height: 74
+        radius: Theme.shapeMd
+        color: opMa.pressed ? Theme.surfaceTop : opMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Theme.durShort
+            }
+        }
 
         Column {
-            id: col
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            spacing: 10
+            anchors.centerIn: parent
+            spacing: 6
 
-            // ── barra de título ──
-            Item {
-                width: parent.width
-                height: 26
-
-                Text {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: Cfg.t("APAGADO_PANEL")
-                    // fgDim like the Wi-Fi and Bluetooth panels' title;
-                    // fgFaint was too dark
-                    color: Theme.fgDim
-                    font.family: Theme.font
-                    font.pixelSize: Theme.labelSmall
-                    font.letterSpacing: Theme.labelSpacing
-                }
-
-                Rectangle {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 26
-                    height: 26
-                    radius: height / 2
-                    color: closeMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
-
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: Theme.durShort
-                        }
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "close"
-                        color: closeMa.containsMouse ? Theme.fg : Theme.fgDim
-                        font.family: Theme.fontIcons
-                        font.pixelSize: 15
-                    }
-
-                    MouseArea {
-                        id: closeMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: popup.closed()
-                    }
-                }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: op.icono
+                color: op.pesada ? Theme.alert : Theme.fg
+                font.family: Theme.fontIcons
+                font.pixelSize: 24
             }
 
-            // ── fila reutilizable ──
-            component Opcion: Rectangle {
-                id: op
-                property string icono: ""
-                property string titulo: ""
-                // ends the session or powers off: red icon
-                property bool pesada: false
-
-                // the row was clicked; each row's handler does its action
-                signal triggered
-
-                width: lista.width
-                height: 44
-                radius: Theme.shapeMd
-                color: opMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: Theme.durShort
-                    }
-                }
-
-                Item {
-                    id: fila
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    height: 44
-
-                    Text {
-                        id: opIcon
-                        anchors.left: parent.left
-                        anchors.leftMargin: 14
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: op.icono
-                        color: op.pesada ? Theme.alert : Theme.fg
-                        font.family: Theme.fontIcons
-                        font.pixelSize: 20
-                    }
-
-                    // just the name, no description line under it
-                    Text {
-                        anchors.left: opIcon.right
-                        anchors.leftMargin: 12
-                        anchors.right: parent.right
-                        anchors.rightMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: op.titulo
-                        color: Theme.fg
-                        font.family: Theme.font
-                        // 13 px, like the WI-FI / BLUETOOTH header. sentence
-                        // case ("Shut down"), so no labelSpacing: that's for
-                        // all-caps labels
-                        font.pixelSize: Theme.bodyMedium
-                        font.weight: Font.Medium
-                        elide: Text.ElideRight
-                    }
-
-                    MouseArea {
-                        id: opMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: op.triggered()
-                    }
-                }
+            Text {
+                id: nombre
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: op.titulo
+                color: Theme.fg
+                font.family: Theme.font
+                font.pixelSize: Theme.bodySmall
+                font.weight: Font.Medium
             }
+        }
 
-            // ── lista ──
-            // tope de alto + arrastre, si no con la isla corta la última opción quedaba a medias
-            Item {
-                width: parent.width
-                height: Math.min(popup.listaMax, lista.contentHeight)
+        MouseArea {
+            id: opMa
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: op.triggered()
+        }
+    }
 
-                Flickable {
-                    id: lista
-                    anchors.fill: parent
-                    contentHeight: dentro.implicitHeight
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    flickDeceleration: 3500
+    Row {
+        id: fila
+        anchors.centerIn: parent
+        spacing: 8
 
-                    Column {
-                        id: dentro
-                        width: lista.width
-                        spacing: 6
-
-            Opcion {
-                icono: "bedtime"
-                titulo: Cfg.t("SUSPENDER")
-                visible: popup.session.canSuspend
-                onTriggered: {
-                    popup.session.suspend();
-                    popup.closed();
-                }
+        Opcion {
+            icono: "bedtime"
+            titulo: Cfg.t("SUSPENDER")
+            visible: popup.session.canSuspend
+            onTriggered: {
+                popup.session.suspend();
+                popup.closed();
             }
+        }
 
-            Opcion {
-                icono: "logout"
-                titulo: Cfg.t("CERRAR SESIÓN")
-                pesada: true
-                onTriggered: {
-                    popup.session.requestLogout(Sessions.SessionManagement.Default);
-                    popup.closed();
-                }
+        Opcion {
+            icono: "logout"
+            titulo: Cfg.t("CERRAR SESIÓN")
+            pesada: true
+            onTriggered: {
+                popup.session.requestLogout(Sessions.SessionManagement.Default);
+                popup.closed();
             }
+        }
 
-            Opcion {
-                icono: "downloading"
-                titulo: Cfg.t("HIBERNAR")
-                visible: popup.session.canHibernate
-                pesada: true
-                onTriggered: {
-                    popup.session.hibernate();
-                    popup.closed();
-                }
+        Opcion {
+            icono: "downloading"
+            titulo: Cfg.t("HIBERNAR")
+            visible: popup.session.canHibernate
+            pesada: true
+            onTriggered: {
+                popup.session.hibernate();
+                popup.closed();
             }
+        }
 
-            Opcion {
-                icono: "restart_alt"
-                titulo: Cfg.t("REINICIAR")
-                pesada: true
-                onTriggered: {
-                    popup.session.requestReboot(Sessions.SessionManagement.Default);
-                    popup.closed();
-                }
+        Opcion {
+            icono: "restart_alt"
+            titulo: Cfg.t("REINICIAR")
+            pesada: true
+            onTriggered: {
+                popup.session.requestReboot(Sessions.SessionManagement.Default);
+                popup.closed();
             }
+        }
 
-            Opcion {
-                icono: "power_settings_new"
-                titulo: Cfg.t("APAGAR")
-                pesada: true
-                onTriggered: {
-                    popup.session.requestShutdown(Sessions.SessionManagement.Default);
-                    popup.closed();
-                }
-            }
-                    }
-                }
-
-                // barrita de scroll, igual que en los otros paneles
-                Rectangle {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 1
-                    width: 3
-                    radius: 1.5
-                    color: Theme.fgFaint
-
-                    visible: lista.contentHeight > lista.height
-                    height: Math.max(24, lista.height * (lista.height / lista.contentHeight))
-                    y: (lista.contentHeight <= lista.height) ? 0 : (lista.contentY / (lista.contentHeight - lista.height)) * (lista.height - height)
-
-                    opacity: lista.moving ? 0.9 : 0.25
-
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Theme.durMedium
-                        }
-                    }
-                }
+        Opcion {
+            icono: "power_settings_new"
+            titulo: Cfg.t("APAGAR")
+            pesada: true
+            onTriggered: {
+                popup.session.requestShutdown(Sessions.SessionManagement.Default);
+                popup.closed();
             }
         }
     }
