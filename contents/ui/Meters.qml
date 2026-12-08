@@ -4,7 +4,8 @@ import "."
 // medidores en filas: icono, etiqueta, barra, valor y temperatura, todo en un renglón
 Column {
     id: root
-    spacing: 9
+    // RecordMetersRow's height counts on this and the rows' 26 px
+    spacing: 5
 
     // ancho fijo para las tres filas, si cada una se calcula sola la de ram "7.8/31" descuadra
     readonly property int anchoValor: 32

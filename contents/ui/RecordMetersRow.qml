@@ -59,9 +59,9 @@ Item {
         }
     }
 
-    // the meters' three rows are 96 px (3 × 26 + 2 × 9): 120 leaves them
-    // 12 px above and below, as at their sides. 106 left only 5
-    implicitHeight: 120
+    // the meters' three rows are 88 px (3 × 26 + 2 × 5, see Meters): 112
+    // leaves them 12 px above and below, as at their sides
+    implicitHeight: 112
 
     Rectangle {
         id: recCard
