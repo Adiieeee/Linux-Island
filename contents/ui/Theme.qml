@@ -120,6 +120,10 @@ QtObject {
     readonly property int shapeMd: 14
     readonly property int shapeLg: 18
     readonly property int shapeXl: 26
+    // the Wi-Fi and Bluetooth toggles' corner: as round for their 52 px as
+    // the coffee toggle's shapeLg is for its 44 (about 0.41 of the height).
+    // shapeLg on them looked boxy next to it
+    readonly property int toggleRadius: 22
 
     // ── movimiento ──
     readonly property var emphasized: [0.2, 0.0, 0.0, 1.0, 1.0, 1.0]

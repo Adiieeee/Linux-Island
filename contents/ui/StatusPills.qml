@@ -21,7 +21,7 @@ Row {
         id: netPill
         width: root.pillWidth
         height: 52
-        radius: Theme.shapeLg
+        radius: Theme.toggleRadius
         color: root.device ? Theme.inverted : netMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
 
         Behavior on color {
@@ -118,7 +118,7 @@ Row {
 
         width: root.pillWidth
         height: 52
-        radius: Theme.shapeLg
+        radius: Theme.toggleRadius
         color: on ? Theme.inverted : btMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
 
         Behavior on color {
