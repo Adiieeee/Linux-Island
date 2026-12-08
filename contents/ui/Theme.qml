@@ -25,6 +25,10 @@ QtObject {
     readonly property color surfaceAlt: mezcla(surface, fg, 0.08)
     readonly property color surfaceHigh: mezcla(surface, fg, 0.13)
     readonly property color surfaceTop: mezcla(surface, fg, 0.18)  // tracks, bordes rellenos
+    // the empty part of the hardware meters' bars: #4F4F4F with the defaults.
+    // surfaceHigh (#2B2B2B) all but vanished on the card's #1F1F1F, and the
+    // bars sit nearly empty most of the time
+    readonly property color meterTrack: mezcla(surface, fg, 0.28)
 
     readonly property color inverted: Cfg.colorInvertida
     // el texto de la tarjeta invertida se decide por brillo, si no desaparece

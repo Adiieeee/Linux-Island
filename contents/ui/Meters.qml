@@ -93,7 +93,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             height: 6
             radius: 3
-            color: Theme.containerHighest
+            color: Theme.meterTrack
 
             Rectangle {
                 width: Math.max(parent.radius * 2, track.width * m.v)
