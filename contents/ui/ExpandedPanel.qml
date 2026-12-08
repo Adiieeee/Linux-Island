@@ -519,8 +519,13 @@ Item {
                     radius: Theme.shapeLg
                     color: Theme.surface
                     border.width: 1
-                    border.color: Theme.overlayEdge
+                    border.color: overlayBox.whiteEdge ? Theme.fg : Theme.overlayEdge
                     clip: true
+
+                    // the notifications' and power sheets are edged in white
+                    // (the user's choice), the rest in grey. set when a panel
+                    // loads, so it holds while the sheet fades out
+                    property bool whiteEdge: false
 
                     opacity: root.overlay !== "" ? 1 : 0
                     scale: root.overlay !== "" ? 1 : 0.94
@@ -553,6 +558,7 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 14
                         active: root.overlay !== ""
+                        onLoaded: overlayBox.whiteEdge = root.overlay === "notif" || root.overlay === "power"
 
                         sourceComponent: {
                             if (root.overlay === "rec")
