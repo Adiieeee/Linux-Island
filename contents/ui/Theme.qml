@@ -18,9 +18,13 @@ QtObject {
     // con cualquier color y no hay que pedirle doce
     readonly property color bg: Cfg.colorFondo         // fondo de la isla
     readonly property color surface: Cfg.colorTarjeta  // tarjetas sobre el fondo
-    readonly property color surfaceAlt: mezcla(surface, fg, 0.045)
-    readonly property color surfaceHigh: mezcla(surface, fg, 0.098)
-    readonly property color surfaceTop: mezcla(surface, fg, 0.143)  // tracks, bordes rellenos
+    // the cards' grey and its hover and track steps: #1F1F1F, #2B2B2B and
+    // #373737 with the defaults. the cards were #161616, too dark against
+    // the island's #0B0B0B; the steps moved up by as much, so hovers keep
+    // their contrast
+    readonly property color surfaceAlt: mezcla(surface, fg, 0.08)
+    readonly property color surfaceHigh: mezcla(surface, fg, 0.13)
+    readonly property color surfaceTop: mezcla(surface, fg, 0.18)  // tracks, bordes rellenos
 
     readonly property color inverted: Cfg.colorInvertida
     // el texto de la tarjeta invertida se decide por brillo, si no desaparece
