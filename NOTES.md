@@ -395,6 +395,13 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
 
 ## Other gotchas
 
+- Text is white. Secondary text used to be grey (`fgDim` #B3B3B3, the
+  media card's `mediaDim` #9A9A9A, the artist line at 85 %) and read as
+  washed out; those tokens now equal `fg` and stay as names only, so the
+  views need no rewrite. `fgFaint` (#999999) is kept for states: muted,
+  paused, waiting, shuffle or repeat off, a day outside the month,
+  scrollbars. Don't use it for plain text.
+
 - `qdbus` isn't on `PATH` in Plasma 6 (only `qdbus6`), and `Exec.run`
   swallows the error: use `busctl --user`. `VirtualDesktopInfo` is
   read-only; switch desktop with `busctl --user set-property org.kde.KWin

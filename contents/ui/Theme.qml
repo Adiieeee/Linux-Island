@@ -5,7 +5,9 @@ import "."
 
 // estilo nothing os, no romper estas reglas:
 //   1. monocromo estricto: negro, blanco, dos grises. nada más
-//   2. rojo solo para estados críticos (temp alta, errores), nunca decorativo
+//   2. rojo solo para estados críticos (temp alta, errores), nunca decorativo.
+//      text is white; grey (fgFaint) only marks a state: muted, paused,
+//      waiting, off
 //   3. all text in the system font; labels uppercase with letterspacing
 //   4. sin gradientes/sombras/tintes, el contraste hace todo
 //   5. pares invertidos (tarjeta blanca+negra) para dar ritmo
@@ -26,24 +28,24 @@ QtObject {
     readonly property color invertedFg: brillo(inverted) > 0.5 ? "#000000" : "#FFFFFF"
 
     readonly property color fg: Cfg.colorTexto
-    // text greys, evenly spaced: #B3B3B3 and #808080 with the defaults.
-    // fgFaint is the dimmest grey still readable as text (about 5:1 on the
-    // default card); outline is for lines and borders only, never for text
-    readonly property color fgDim: mezcla(fg, bg, 0.3)
-    readonly property color fgFaint: mezcla(fg, bg, 0.5)
+    // text is the text colour itself: secondary text was a grey (#B3B3B3)
+    // and read as washed out; it's white now, and fgDim stays only so the
+    // views need no rewrite. fgFaint is for a state, never for plain text:
+    // muted, paused, waiting, off, a day outside the month, a scrollbar.
+    // #999999 with the defaults. outline is for lines and borders only
+    readonly property color fgDim: fg
+    readonly property color fgFaint: mezcla(fg, bg, 0.4)
     readonly property color outline: mezcla(bg, fg, 0.165)
     // the edge of the sheet the control center's panels open on (Wi-Fi,
     // Bluetooth, recording, sound, notifications, calendar, power): brighter
     // than outline, so the sheet stands out from the island under it
     readonly property color overlayEdge: mezcla(bg, fg, 0.3)
-    // the media card keeps the original dim grey (#9A9A9A with the defaults);
-    // the brighter text greys above are not meant for it. not for the artist
-    // line though, see mediaArtistAlpha
-    readonly property color mediaDim: mezcla(fg, bg, 0.396)
-    // the media card's artist line: the text colour at this opacity. an
-    // opaque grey went muddy and faint over a coloured cover (orange, light);
-    // translucent white takes on the card's colour and stays readable
-    readonly property real mediaArtistAlpha: 0.85
+    // the media card's secondary text (times, the album): white too, as
+    // everywhere else
+    readonly property color mediaDim: fg
+    // the media card's artist line: the text colour at this opacity. it was
+    // 0.85 (an opaque grey went muddy over a coloured cover); white now
+    readonly property real mediaArtistAlpha: 1
 
     // único color del sistema, solo estados críticos
     readonly property color alert: Cfg.colorAlerta

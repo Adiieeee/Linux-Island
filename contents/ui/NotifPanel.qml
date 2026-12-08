@@ -183,7 +183,7 @@ Item {
                     anchors.baseline: titleText.baseline
                     width: Math.min(implicitWidth, parent.width * 0.45)
                     text: entry.detail
-                    color: Theme.fgFaint
+                    color: Theme.fg
                     font.family: Theme.fontDots
                     font.features: Theme.numFeatures
                     font.pixelSize: Theme.labelSmall
@@ -287,7 +287,7 @@ Item {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 text: Cfg.t("NOTIFICACIONES")
-                color: Theme.fgFaint
+                color: Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.labelSmall
                 font.letterSpacing: Theme.labelSpacing
@@ -425,7 +425,7 @@ Item {
 
         Text {
             text: popup.count + " " + Cfg.t("EN LA BANDEJA")
-            color: Theme.fgFaint
+            color: Theme.fg
             font.family: Theme.font
             font.pixelSize: Theme.labelSmall
             font.weight: Font.Medium
@@ -628,7 +628,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Cfg.t("SIN NOTIFICACIONES")
-                color: Theme.fgFaint
+                color: Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.bodySmall
                 font.weight: Font.Medium

@@ -153,7 +153,7 @@ Item {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -1
             text: mb.icon
-            color: mb.on ? Theme.fg : Theme.mediaDim
+            color: mb.on ? Theme.fg : Theme.fgFaint
             font.family: Theme.fontIcons
             font.pixelSize: 16
         }

@@ -113,7 +113,7 @@ Item {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 text: Cfg.t("CALENDARIO")
-                color: Theme.fgFaint
+                color: Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.labelSmall
                 font.letterSpacing: Theme.labelSpacing
@@ -334,7 +334,7 @@ Item {
                                 const d = (popup.primerDia + index) % 7;
                                 return popup.loc.dayName(d, Locale.ShortFormat).substring(0, 2).toUpperCase();
                             }
-                            color: Theme.fgFaint
+                            color: Theme.fg
                             font.family: Theme.font
                             font.pixelSize: Theme.labelSmall
                             font.letterSpacing: Theme.labelSpacing
@@ -541,7 +541,7 @@ Item {
                         const mes = popup.loc.standaloneMonthName(f.getMonth(), Locale.LongFormat);
                         return (mes + " " + f.getFullYear() + " · " + Cfg.t("Semana") + " " + popup.semanaDe(f)).toUpperCase();
                     }
-                    color: Theme.fgFaint
+                    color: Theme.fg
                     font.family: Theme.font
                     font.pixelSize: Theme.labelSmall
                     font.letterSpacing: Theme.labelSpacing

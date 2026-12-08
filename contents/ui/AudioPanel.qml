@@ -39,7 +39,7 @@ Item {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 text: Cfg.t("SONIDO")
-                color: Theme.fgFaint
+                color: Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.labelSmall
                 font.letterSpacing: Theme.labelSpacing
@@ -251,7 +251,7 @@ Item {
         }
 
         component SectionLabel: Text {
-            color: Theme.fgFaint
+            color: Theme.fg
             font.family: Theme.font
             font.pixelSize: Theme.labelSmall
             font.weight: Font.Medium
@@ -284,7 +284,7 @@ Item {
                 topPadding: 8
                 bottomPadding: 8
                 text: Cfg.t("Sin salidas")
-                color: Theme.fgFaint
+                color: Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.bodySmall
             }
@@ -316,7 +316,7 @@ Item {
                 topPadding: 8
                 bottomPadding: 8
                 text: Cfg.t("Sin entradas")
-                color: Theme.fgFaint
+                color: Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.bodySmall
             }

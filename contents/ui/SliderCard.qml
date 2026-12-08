@@ -434,7 +434,7 @@ Rectangle {
         width: parent ? parent.width : 0
         topPadding: 2
         bottomPadding: 2
-        color: Theme.fgFaint
+        color: Theme.fg
         font.family: Theme.font
         font.pixelSize: Theme.labelSmall
         font.letterSpacing: Theme.labelSpacing
