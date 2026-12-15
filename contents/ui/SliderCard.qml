@@ -534,7 +534,7 @@ Rectangle {
 
         icon: Audio.deviceIcon(ds.dev, ds.isInput)
         iconColor: ds.devMuted ? Theme.fgFaint : ds.level > 1 ? Theme.alert : ds.selected ? Theme.fg : Theme.fgVariant
-        label: Audio.deviceName(ds.dev).toUpperCase()
+        label: Audio.deviceName(ds.dev)
         selected: ds.dev ? ds.dev.default : false
         labelClickable: !ds.selected
         labelIcon: ds.selected ? "check" : ""
@@ -679,7 +679,7 @@ Rectangle {
                 key: model.displayName
                 brightness: model.brightness
                 maxBrightness: model.maxBrightness
-                label: model.isInternal ? Cfg.t("PORTÁTIL") : model.label.replace(/[-\s]+$/, "").toUpperCase()
+                label: model.isInternal ? Cfg.t("PORTÁTIL") : model.label.replace(/[-\s]+$/, "")
             }
         }
     }

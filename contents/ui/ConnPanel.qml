@@ -172,7 +172,7 @@ Item {
                     anchors.left: hIcon.right
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: popup.mode === "wifi" ? "WI-FI" : "BLUETOOTH"
+                    text: popup.mode === "wifi" ? "Wi-Fi" : "Bluetooth"
                     color: popup.enabled ? Theme.invertedFg : Theme.fg
                     font.letterSpacing: Theme.labelSpacing
                     font.family: Theme.font
@@ -630,7 +630,7 @@ Item {
                 font.family: Theme.font
                 font.pixelSize: Theme.labelSmall
                 font.weight: Font.Medium
-                font.letterSpacing: 0.6
+                font.letterSpacing: Theme.labelSpacing
             }
 
             // ── lista ──

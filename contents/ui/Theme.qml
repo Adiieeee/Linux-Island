@@ -8,7 +8,8 @@ import "."
 //   2. rojo solo para estados críticos (temp alta, errores), nunca decorativo.
 //      text is white; grey (fgFaint) only marks a state: muted, paused,
 //      waiting, off
-//   3. all text in the system font; labels uppercase with letterspacing
+//   3. all text in the system font, in sentence case (labels were all
+//      caps with letterspacing until experiment-ui2, as macOS writes them)
 //   4. sin gradientes/sombras/tintes, el contraste hace todo
 //   5. pares invertidos (tarjeta blanca+negra) para dar ritmo
 //   6. (branch experiment-ui2) the control center is glass: translucent
@@ -148,8 +149,9 @@ QtObject {
     readonly property int labelMedium: 11
     readonly property int labelSmall: 10
 
-    // etiquetas en mayúsculas y bien separadas
-    readonly property real labelSpacing: 1.2
+    // labels are in sentence case now: tracking made for capitals (1.2)
+    // looked loose on lower case
+    readonly property real labelSpacing: 0
 
     // ── forma ──
     // círculos para acciones sueltas, píldoras con texto, esquinas generosas

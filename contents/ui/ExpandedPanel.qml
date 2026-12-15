@@ -363,7 +363,7 @@ Item {
                                 spacing: 2
 
                                 Text {
-                                    text: Cfg.locale.toString(panelClock.dateTime, "dddd, d MMMM").toUpperCase()
+                                    text: Cfg.capFirst(Cfg.locale.toString(panelClock.dateTime, "dddd, d MMMM"))
                                     color: Theme.fg
                                     font.family: Theme.font
                                     font.pixelSize: Theme.labelMedium
@@ -435,7 +435,7 @@ Item {
                                 anchors.right: parent.right
                                 width: Math.min(implicitWidth, tiempo.room)
                                 horizontalAlignment: Text.AlignRight
-                                text: Weather.desc.trim().toUpperCase()
+                                text: Cfg.capFirst(Weather.desc.trim().toLowerCase())
                                 color: Theme.fgDim
                                 font.family: Theme.font
                                 font.pixelSize: Theme.labelSmall

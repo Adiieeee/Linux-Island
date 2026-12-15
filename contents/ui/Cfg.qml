@@ -88,16 +88,16 @@ QtObject {
     // ── textos ──
     // diccionario chico en vez del sistema de traducción de kde, cambia sin reiniciar
     readonly property var textos: ({
-            "RED": ["RED", "NETWORK"],
-            "DISPOSITIVOS": ["DISPOSITIVOS", "DEVICES"],
-            "CONECTADO": ["CONECTADO", "CONNECTED"],
-            "CONECTADOS": ["CONECTADOS", "CONNECTED"],
-            "REDES GUARDADAS": ["REDES GUARDADAS", "SAVED NETWORKS"],
-            "DISPOSITIVOS CONOCIDOS": ["DISPOSITIVOS CONOCIDOS", "KNOWN DEVICES"],
-            "REDES CERCANAS": ["REDES CERCANAS", "NEARBY NETWORKS"],
-            "DISPOSITIVOS CERCANOS": ["DISPOSITIVOS CERCANOS", "NEARBY DEVICES"],
-            "MOSTRAR TODOS": ["MOSTRAR TODOS", "SHOW ALL DEVICES"],
-            "OCULTAR SIN NOMBRE": ["OCULTAR LOS SIN NOMBRE", "HIDE UNNAMED DEVICES"],
+            "RED": ["Red", "Network"],
+            "DISPOSITIVOS": ["Dispositivos", "Devices"],
+            "CONECTADO": ["Conectado", "Connected"],
+            "CONECTADOS": ["Conectados", "Connected"],
+            "REDES GUARDADAS": ["Redes guardadas", "Saved networks"],
+            "DISPOSITIVOS CONOCIDOS": ["Dispositivos conocidos", "Known devices"],
+            "REDES CERCANAS": ["Redes cercanas", "Nearby networks"],
+            "DISPOSITIVOS CERCANOS": ["Dispositivos cercanos", "Nearby devices"],
+            "MOSTRAR TODOS": ["Mostrar todos", "Show all devices"],
+            "OCULTAR SIN NOMBRE": ["Ocultar los sin nombre", "Hide unnamed devices"],
             "Conectado": ["Conectado", "Connected"],
             "Guardado": ["Guardado", "Saved"],
             "Disponible": ["Disponible", "Available"],
@@ -113,13 +113,13 @@ QtObject {
             "Grabación guardada": ["Grabación guardada", "Recording saved"],
             "Wi-Fi apagado": ["Wi-Fi apagado", "Wi-Fi off"],
             "Bluetooth apagado": ["Bluetooth apagado", "Bluetooth off"],
-            "CALENDARIO": ["CALENDARIO", "CALENDAR"],
-            "EN LA BANDEJA": ["EN LA BANDEJA", "IN THE TRAY"],
+            "CALENDARIO": ["Calendario", "Calendar"],
+            "EN LA BANDEJA": ["En la bandeja", "In the tray"],
             "OTRA": ["Otra", "Other"],
             "notificaciones": ["notificaciones", "notifications"],
-            "HOY": ["HOY", "TODAY"],
+            "HOY": ["Hoy", "Today"],
             "Semana": ["Semana", "Week"],
-            "GRABACIÓN": ["GRABACIÓN", "RECORDING"],
+            "GRABACIÓN": ["Grabación", "Recording"],
             "Nada reproduciéndose": ["Nada reproduciéndose", "Nothing playing"],
             "Reproductor de audio de Drive": ["Reproductor de audio de Drive", "Drive Audio Player"],
 
@@ -127,36 +127,36 @@ QtObject {
             "Señal": ["Señal", "Signal"],
             "Protegida": ["Protegida", "Secured"],
             "Abierta": ["Abierta", "Open"],
-            "CONECTAR": ["CONECTAR", "CONNECT"],
-            "DESCONECTAR": ["DESCONECTAR", "DISCONNECT"],
-            "OLVIDAR": ["OLVIDAR", "FORGET"],
+            "CONECTAR": ["Conectar", "Connect"],
+            "DESCONECTAR": ["Desconectar", "Disconnect"],
+            "OLVIDAR": ["Olvidar", "Forget"],
 
             // tarjetas de la isla
-            "NO CONECTADO": ["NO CONECTADO", "NOT CONNECTED"],
-            "APAGADO": ["APAGADO", "OFF"],
-            "ENCENDIDO": ["ENCENDIDO", "ON"],
-            "SONIDO": ["SONIDO", "SOUND"],
-            "MODO CAFÉ": ["MODO CAFÉ", "COFFEE MODE"],
+            "NO CONECTADO": ["No conectado", "Not connected"],
+            "APAGADO": ["Apagado", "Off"],
+            "ENCENDIDO": ["Encendido", "On"],
+            "SONIDO": ["Sonido", "Sound"],
+            "MODO CAFÉ": ["Modo café", "Coffee mode"],
 
             // sonido
-            "SALIDA": ["SALIDA", "OUTPUT"],
-            "ENTRADA": ["ENTRADA", "INPUT"],
+            "SALIDA": ["Salida", "Output"],
+            "ENTRADA": ["Entrada", "Input"],
             "Sin salidas": ["Sin salidas", "No outputs"],
 
             // brightness
-            "BRILLO": ["BRILLO", "BRIGHTNESS"],
-            "PORTÁTIL": ["PORTÁTIL", "LAPTOP"],
+            "BRILLO": ["Brillo", "Brightness"],
+            "PORTÁTIL": ["Portátil", "Laptop"],
             "Sin entradas": ["Sin entradas", "No inputs"],
 
             // notificaciones
-            "NOTIFICACIONES": ["NOTIFICACIONES", "NOTIFICATIONS"],
-            "SILENCIAR": ["SILENCIAR", "MUTE"],
-            "SILENCIADAS": ["SILENCIADAS", "MUTED"],
-            "VACIAR": ["VACIAR", "CLEAR"],
-            "SIN NOTIFICACIONES": ["SIN NOTIFICACIONES", "NO NOTIFICATIONS"],
+            "NOTIFICACIONES": ["Notificaciones", "Notifications"],
+            "SILENCIAR": ["Silenciar", "Mute"],
+            "SILENCIADAS": ["Silenciadas", "Muted"],
+            "VACIAR": ["Vaciar", "Clear"],
+            "SIN NOTIFICACIONES": ["Sin notificaciones", "No notifications"],
 
             // apagado
-            "APAGADO_PANEL": ["APAGADO", "POWER"],
+            "APAGADO_PANEL": ["Apagado", "Power"],
             "CERRAR SESIÓN": ["Cerrar sesión", "Log out"],
             "SUSPENDER": ["Suspender", "Sleep"],
             "HIBERNAR": ["Hibernar", "Hibernate"],
@@ -164,10 +164,10 @@ QtObject {
             "APAGAR": ["Apagar", "Shut down"],
 
             // grabación
-            "GRABACIÓN DE PANTALLA": ["GRABACIÓN DE PANTALLA", "SCREEN RECORDING"],
+            "GRABACIÓN DE PANTALLA": ["Grabación de pantalla", "Screen recording"],
             "Grabando": ["Grabando", "Recording"],
             "Listo para grabar": ["Listo para grabar", "Ready to record"],
-            "CARPETA": ["CARPETA", "FOLDER"],
+            "CARPETA": ["Carpeta", "Folder"],
             "Audio del sistema": ["Audio del sistema", "System audio"],
             "Micrófono": ["Micrófono", "Microphone"],
             "Detener grabación": ["Detener grabación", "Stop recording"],
@@ -177,12 +177,12 @@ QtObject {
             "Cambiar": ["Cambiar", "Change"],
             "Predeterminada": ["Predeterminada", "Default"],
             "Carpeta de grabaciones": ["Carpeta de grabaciones", "Recordings folder"],
-            "MODO": ["MODO", "MODE"],
+            "MODO": ["Modo", "Mode"],
             "Pantalla completa": ["Pantalla completa", "Full screen"],
             "Ventana": ["Ventana", "Window"],
             "Al empezar, hacé clic en la ventana": ["Al empezar, hacé clic en la ventana", "After starting, click the window"],
             // the timer (TimerPanel)
-            "TEMPORIZADOR": ["TEMPORIZADOR", "TIMER"],
+            "TEMPORIZADOR": ["Temporizador", "Timer"],
             "Temporizador terminado": ["Temporizador terminado", "Timer done"],
             "Iniciar": ["Iniciar", "Start"],
             "Pausar": ["Pausar", "Pause"],
@@ -198,5 +198,12 @@ QtObject {
         if (!par)
             return clave;
         return cfg.esp ? par[0] : par[1];
+    }
+
+    // the control center writes in sentence case: a capital first letter,
+    // the rest as given. for text from outside (Spanish day and month names
+    // come lowercase from the locale)
+    function capFirst(s: string): string {
+        return s.charAt(0).toUpperCase() + s.slice(1);
     }
 }

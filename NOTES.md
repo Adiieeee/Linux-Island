@@ -82,6 +82,14 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   opaque, since they cover what's under them. An earlier take on
   `notch-experiment` came with other macOS changes and was rejected as a
   whole (2026-12-08).
+- **Sentence case (experiment-ui2).** Every text in the control center
+  starts with a capital and goes on in lower case, as macOS writes it;
+  only acronyms (CPU, FPS) and names as given (an SSID, a monitor's model)
+  stay in capitals. The dictionary's keys are still in capitals, only the
+  values changed. Text from outside goes through `Cfg.capFirst`: Spanish
+  day and month names come lowercase from the locale, the weather in
+  title case from the BBC. `Theme.labelSpacing` is 0, since tracking made
+  for capitals looked loose on lower case.
 - **Plasma's "applet is open" line** under the panel is hidden by setting
   `expandedFeedback` invisible up the parent chain. If a Plasma update
   renames it, the line just comes back.
@@ -505,7 +513,7 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   cover the dialog. nmcli waits 120 s (`--wait`, 90 by default) and
   `giveUp` 125 s, time to type it.
 - The Wi-Fi toggle is white while Wi-Fi is on, connected or not, and
-  says CONNECTED, NOT CONNECTED or OFF. It used to light only once
+  says Connected, Not connected or Off. It used to light only once
   connected, so Wi-Fi on but not yet on a network looked switched off.
 - Testing offscreen (`qml` with `QT_QPA_PLATFORM=offscreen`) shows layout
   bugs, not the cost of a real popup resize. `console.warn` goes to the

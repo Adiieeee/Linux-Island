@@ -255,7 +255,7 @@ Item {
             font.family: Theme.font
             font.pixelSize: Theme.labelSmall
             font.weight: Font.Medium
-            font.letterSpacing: 0.6
+            font.letterSpacing: Theme.labelSpacing
         }
 
         // ── salida ──

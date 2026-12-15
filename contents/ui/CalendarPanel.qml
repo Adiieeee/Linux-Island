@@ -260,7 +260,7 @@ Item {
                         if (popup.eligiendoMes)
                             return String(popup.verAnio);
                         const d = new Date(popup.verAnio, popup.verMes, 1);
-                        return (popup.loc.standaloneMonthName(d.getMonth(), Locale.LongFormat) + " " + popup.verAnio).toUpperCase();
+                        return Cfg.capFirst(popup.loc.standaloneMonthName(d.getMonth(), Locale.LongFormat)) + " " + popup.verAnio;
                     }
                     color: Theme.fg
                     font.family: Theme.font
@@ -332,7 +332,7 @@ Item {
                             text: {
                                 // el 0 de qt es domingo, se corre según el idioma
                                 const d = (popup.primerDia + index) % 7;
-                                return popup.loc.dayName(d, Locale.ShortFormat).substring(0, 2).toUpperCase();
+                                return Cfg.capFirst(popup.loc.dayName(d, Locale.ShortFormat).substring(0, 2));
                             }
                             color: Theme.fg
                             font.family: Theme.font
@@ -469,7 +469,7 @@ Item {
 
                             Text {
                                 anchors.centerIn: parent
-                                text: popup.loc.standaloneMonthName(mesItem.index, Locale.ShortFormat).toUpperCase()
+                                text: Cfg.capFirst(popup.loc.standaloneMonthName(mesItem.index, Locale.ShortFormat))
                                 color: mesItem.index === popup.verMes ? Theme.invertedFg : Theme.fg
                                 font.family: Theme.font
                                 font.pixelSize: Theme.bodySmall
@@ -526,7 +526,7 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: popup.loc.dayName(pie.foco.getDay(), Locale.LongFormat).toUpperCase()
+                    text: Cfg.capFirst(popup.loc.dayName(pie.foco.getDay(), Locale.LongFormat))
                     color: Theme.fg
                     font.family: Theme.font
                     font.pixelSize: Theme.labelMedium
@@ -538,8 +538,8 @@ Item {
                     width: parent.width
                     text: {
                         const f = pie.foco;
-                        const mes = popup.loc.standaloneMonthName(f.getMonth(), Locale.LongFormat);
-                        return (mes + " " + f.getFullYear() + " · " + Cfg.t("Semana") + " " + popup.semanaDe(f)).toUpperCase();
+                        const mes = Cfg.capFirst(popup.loc.standaloneMonthName(f.getMonth(), Locale.LongFormat));
+                        return mes + " " + f.getFullYear() + " · " + Cfg.t("Semana") + " " + popup.semanaDe(f);
                     }
                     color: Theme.fg
                     font.family: Theme.font
