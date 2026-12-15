@@ -154,8 +154,8 @@ QtObject {
     readonly property real labelSpacing: 0
     // and drawn heavier and larger: in lower case at the old 10–11 px and
     // regular weight they looked thin. Bold, as the panel clock, was too
-    // heavy on the Wi-Fi/Bluetooth tiles
-    readonly property int labelWeight: Font.DemiBold
+    // heavy on the Wi-Fi/Bluetooth tiles, and DemiBold still a little
+    readonly property int labelWeight: Font.Medium
     // the labels' own sizes, a step above bodySmall/bodyMedium/titleSmall
     // (other text shares those; the notch shares labelSmall/labelMedium)
     readonly property int labelSize: 13
