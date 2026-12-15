@@ -115,7 +115,7 @@ Item {
                 text: Cfg.t("CALENDARIO")
                 color: Theme.fg
                 font.family: Theme.font
-                font.pixelSize: Theme.bodySmall
+                font.pixelSize: Theme.labelSize
                 font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }
@@ -146,7 +146,7 @@ Item {
                         text: Cfg.t("HOY")
                         color: hoyMa.containsMouse ? Theme.invertedFg : Theme.fgDim
                         font.family: Theme.font
-                        font.pixelSize: Theme.bodySmall
+                        font.pixelSize: Theme.labelSize
                         font.weight: Theme.labelWeight
                         font.letterSpacing: Theme.labelSpacing
                     }
@@ -266,7 +266,7 @@ Item {
                     }
                     color: Theme.fg
                     font.family: Theme.font
-                    font.pixelSize: Theme.bodyMedium
+                    font.pixelSize: Theme.labelSizeLarge
                     font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                 }
@@ -338,7 +338,7 @@ Item {
                             }
                             color: Theme.fg
                             font.family: Theme.font
-                            font.pixelSize: Theme.bodySmall
+                            font.pixelSize: Theme.labelSize
                             font.weight: Theme.labelWeight
                             font.letterSpacing: Theme.labelSpacing
                         }
@@ -475,7 +475,7 @@ Item {
                                 text: Cfg.capFirst(popup.loc.standaloneMonthName(mesItem.index, Locale.ShortFormat))
                                 color: mesItem.index === popup.verMes ? Theme.invertedFg : Theme.fg
                                 font.family: Theme.font
-                                font.pixelSize: Theme.bodySmall
+                                font.pixelSize: Theme.labelSize
                                 font.weight: Theme.labelWeight
                                 font.letterSpacing: Theme.labelSpacing
                             }
@@ -532,7 +532,7 @@ Item {
                     text: Cfg.capFirst(popup.loc.dayName(pie.foco.getDay(), Locale.LongFormat))
                     color: Theme.fg
                     font.family: Theme.font
-                    font.pixelSize: Theme.bodyMedium
+                    font.pixelSize: Theme.labelSizeLarge
                     font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                     elide: Text.ElideRight
@@ -547,7 +547,7 @@ Item {
                     }
                     color: Theme.fg
                     font.family: Theme.font
-                    font.pixelSize: Theme.bodySmall
+                    font.pixelSize: Theme.labelSize
                     font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                     elide: Text.ElideRight

@@ -82,7 +82,7 @@ Row {
             color: root.coffee ? Theme.invertedFg : Theme.fgDim
             font.letterSpacing: Theme.labelSpacing
             font.family: Theme.font
-            font.pixelSize: Theme.bodyMedium
+            font.pixelSize: Theme.labelSizeLarge
             font.weight: Theme.labelWeight
         }
 

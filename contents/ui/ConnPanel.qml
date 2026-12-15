@@ -108,7 +108,7 @@ Item {
                     text: popup.mode === "wifi" ? Cfg.t("RED") : Cfg.t("DISPOSITIVOS")
                     color: Theme.fgDim
                     font.family: Theme.font
-                    font.pixelSize: Theme.bodySmall
+                    font.pixelSize: Theme.labelSize
                     font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                 }
@@ -177,7 +177,7 @@ Item {
                     color: popup.enabled ? Theme.invertedFg : Theme.fg
                     font.letterSpacing: Theme.labelSpacing
                     font.family: Theme.font
-                    font.pixelSize: Theme.bodyMedium
+                    font.pixelSize: Theme.labelSizeLarge
                     font.weight: Theme.labelWeight
                 }
 
@@ -258,7 +258,7 @@ Item {
                     text: ab.etiqueta
                     color: ab.fuerte ? Theme.invertedFg : ab.peligro ? Theme.alert : Theme.fg
                     font.family: Theme.font
-                    font.pixelSize: Theme.bodySmall
+                    font.pixelSize: Theme.labelSize
                     font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                 }
@@ -629,7 +629,7 @@ Item {
                 leftPadding: 4
                 color: Theme.fgDim
                 font.family: Theme.font
-                font.pixelSize: Theme.bodySmall
+                font.pixelSize: Theme.labelSize
                 font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }
@@ -812,7 +812,7 @@ Item {
                             text: popup.showAll ? Cfg.t("OCULTAR SIN NOMBRE") : Cfg.t("MOSTRAR TODOS")
                             color: Theme.fg
                             font.family: Theme.font
-                            font.pixelSize: Theme.bodySmall
+                            font.pixelSize: Theme.labelSize
                             font.weight: Theme.labelWeight
                             font.letterSpacing: Theme.labelSpacing
                         }

@@ -65,7 +65,7 @@ Item {
                     text: Cfg.t("GRABACIÓN DE PANTALLA")
                     color: Theme.fg
                     font.family: Theme.font
-                    font.pixelSize: Theme.titleSmall
+                    font.pixelSize: Theme.labelSizeTitle
                     font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                 }
@@ -167,7 +167,7 @@ Item {
                 text: "FPS"
                 color: Theme.fgDim
                 font.family: Theme.font
-                font.pixelSize: Theme.bodySmall
+                font.pixelSize: Theme.labelSize
                 font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }
@@ -203,7 +203,7 @@ Item {
                 text: Cfg.t("MODO")
                 color: Theme.fgDim
                 font.family: Theme.font
-                font.pixelSize: Theme.bodySmall
+                font.pixelSize: Theme.labelSize
                 font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }
@@ -240,7 +240,7 @@ Item {
                 text: Cfg.t("CARPETA")
                 color: Theme.fgDim
                 font.family: Theme.font
-                font.pixelSize: Theme.bodySmall
+                font.pixelSize: Theme.labelSize
                 font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }

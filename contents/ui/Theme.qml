@@ -152,9 +152,15 @@ QtObject {
     // labels are in sentence case now: tracking made for capitals (1.2)
     // looked loose on lower case
     readonly property real labelSpacing: 0
-    // and drawn heavy, like the panel clock (Bold): in lower case at the
-    // old 10–11 px and regular weight they looked thin
-    readonly property int labelWeight: Font.Bold
+    // and drawn heavier and larger: in lower case at the old 10–11 px and
+    // regular weight they looked thin. Bold, as the panel clock, was too
+    // heavy on the Wi-Fi/Bluetooth tiles
+    readonly property int labelWeight: Font.DemiBold
+    // the labels' own sizes, a step above bodySmall/bodyMedium/titleSmall
+    // (other text shares those; the notch shares labelSmall/labelMedium)
+    readonly property int labelSize: 13
+    readonly property int labelSizeLarge: 14
+    readonly property int labelSizeTitle: 15
 
     // ── forma ──
     // círculos para acciones sueltas, píldoras con texto, esquinas generosas

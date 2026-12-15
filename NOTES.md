@@ -90,11 +90,12 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   day and month names come lowercase from the locale, the weather in
   title case from the BBC. `Theme.labelSpacing` is 0, since tracking made
   for capitals looked loose on lower case. In lower case the labels also
-  looked thin and small at 10–11 px and regular weight, so they went up to
-  12–13 px (`bodySmall`/`bodyMedium`, not the `label*` sizes, which the
-  notch shares) at `Theme.labelWeight`, Bold like the panel clock; the
-  Wi-Fi/Bluetooth titles went to 13 px with them, to stay above their
-  state line.
+  looked thin and small at 10–11 px and regular weight, so they have
+  their own sizes, 13–15 px (`Theme.labelSize*`; the notch shares the
+  `label*` sizes, other text `body*`), at `Theme.labelWeight`, DemiBold.
+  Bold, as the panel clock, was too heavy on the Wi-Fi/Bluetooth tiles,
+  whose titles went to the labels' larger size to stay above their state
+  line.
 - **Plasma's "applet is open" line** under the panel is hidden by setting
   `expandedFeedback` invisible up the parent chain. If a Plasma update
   renames it, the line just comes back.

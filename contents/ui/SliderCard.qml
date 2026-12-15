@@ -226,7 +226,7 @@ Rectangle {
                 text: row.label
                 color: labelBox.lit ? Theme.fg : Theme.fgDim
                 font.family: Theme.font
-                font.pixelSize: Theme.bodySmall
+                font.pixelSize: Theme.labelSize
                 font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
                 elide: Text.ElideRight
@@ -437,7 +437,7 @@ Rectangle {
         bottomPadding: 2
         color: Theme.fg
         font.family: Theme.font
-        font.pixelSize: Theme.bodySmall
+        font.pixelSize: Theme.labelSize
         font.weight: Theme.labelWeight
         font.letterSpacing: Theme.labelSpacing
     }

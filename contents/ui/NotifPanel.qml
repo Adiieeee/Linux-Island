@@ -289,7 +289,7 @@ Item {
                 text: Cfg.t("NOTIFICACIONES")
                 color: Theme.fg
                 font.family: Theme.font
-                font.pixelSize: Theme.bodySmall
+                font.pixelSize: Theme.labelSize
                 font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }
@@ -362,7 +362,7 @@ Item {
                     text: Notifs.muted ? Cfg.t("SILENCIADAS") : Cfg.t("SILENCIAR")
                     color: Notifs.muted ? Theme.invertedFg : Theme.fg
                     font.family: Theme.font
-                    font.pixelSize: Theme.bodySmall
+                    font.pixelSize: Theme.labelSize
                     font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                 }
@@ -408,7 +408,7 @@ Item {
                     text: Cfg.t("VACIAR")
                     color: Theme.fg
                     font.family: Theme.font
-                    font.pixelSize: Theme.bodySmall
+                    font.pixelSize: Theme.labelSize
                     font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                 }
@@ -428,7 +428,7 @@ Item {
             text: popup.count + " " + Cfg.t("EN LA BANDEJA")
             color: Theme.fg
             font.family: Theme.font
-            font.pixelSize: Theme.bodySmall
+            font.pixelSize: Theme.labelSize
             font.weight: Theme.labelWeight
             font.letterSpacing: Theme.labelSpacing
             visible: popup.count > 0
@@ -631,7 +631,7 @@ Item {
                 text: Cfg.t("SIN NOTIFICACIONES")
                 color: Theme.fg
                 font.family: Theme.font
-                font.pixelSize: Theme.bodySmall
+                font.pixelSize: Theme.labelSize
                 font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }

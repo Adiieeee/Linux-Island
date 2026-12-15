@@ -151,7 +151,7 @@ Item {
                 text: Cfg.t("GRABACIÓN")
                 color: Theme.fgDim
                 font.family: Theme.font
-                font.pixelSize: Theme.bodySmall
+                font.pixelSize: Theme.labelSize
                 font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
                 elide: Text.ElideRight

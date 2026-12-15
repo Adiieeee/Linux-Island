@@ -41,7 +41,7 @@ Item {
                 text: Cfg.t("SONIDO")
                 color: Theme.fg
                 font.family: Theme.font
-                font.pixelSize: Theme.bodySmall
+                font.pixelSize: Theme.labelSize
                 font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }
@@ -254,7 +254,7 @@ Item {
         component SectionLabel: Text {
             color: Theme.fg
             font.family: Theme.font
-            font.pixelSize: Theme.bodySmall
+            font.pixelSize: Theme.labelSize
             font.weight: Theme.labelWeight
             font.letterSpacing: Theme.labelSpacing
         }

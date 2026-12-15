@@ -366,7 +366,7 @@ Item {
                                     text: Cfg.capFirst(Cfg.locale.toString(panelClock.dateTime, "dddd, d MMMM"))
                                     color: Theme.fg
                                     font.family: Theme.font
-                                    font.pixelSize: Theme.bodyMedium
+                                    font.pixelSize: Theme.labelSizeLarge
                                     font.weight: Theme.labelWeight
                                     font.letterSpacing: Theme.labelSpacing
                                 }
@@ -375,7 +375,7 @@ Item {
                                     text: Cfg.t("CALENDARIO")
                                     color: fechaMa.containsMouse ? Theme.fg : Theme.fgDim
                                     font.family: Theme.font
-                                    font.pixelSize: Theme.bodySmall
+                                    font.pixelSize: Theme.labelSize
                                     font.weight: Theme.labelWeight
                                     font.letterSpacing: Theme.labelSpacing
                                 }
@@ -440,7 +440,7 @@ Item {
                                 text: Cfg.capFirst(Weather.desc.trim().toLowerCase())
                                 color: Theme.fgDim
                                 font.family: Theme.font
-                                font.pixelSize: Theme.bodySmall
+                                font.pixelSize: Theme.labelSize
                                 font.weight: Theme.labelWeight
                                 font.letterSpacing: Theme.labelSpacing
                                 elide: Text.ElideRight
