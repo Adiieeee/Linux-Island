@@ -93,7 +93,7 @@ Row {
                 }
                 color: root.lit ? Theme.invertedFg : Theme.fg
                 font.family: Theme.font
-                font.pixelSize: Theme.labelSizeLarge
+                font.pixelSize: Theme.labelSize
                 font.weight: Theme.labelWeight
                 elide: Text.ElideRight
             }
@@ -173,7 +173,7 @@ Row {
                 text: "Bluetooth"
                 color: btPill.on ? Theme.invertedFg : Theme.fg
                 font.family: Theme.font
-                font.pixelSize: Theme.labelSizeLarge
+                font.pixelSize: Theme.labelSize
                 font.weight: Theme.labelWeight
                 elide: Text.ElideRight
             }

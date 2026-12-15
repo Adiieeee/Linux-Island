@@ -93,9 +93,10 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   looked thin and small at 10–11 px and regular weight, so they have
   their own sizes, 13–15 px (`Theme.labelSize*`; the notch shares the
   `label*` sizes, other text `body*`), at `Theme.labelWeight`, DemiBold.
-  Bold, as the panel clock, was too heavy on the Wi-Fi/Bluetooth tiles,
-  whose titles went to the labels' larger size to stay above their state
-  line.
+  Bold, as the panel clock, was too heavy on the Wi-Fi/Bluetooth tiles.
+  The tiles' titles and the header's date are at `labelSize`, the size of
+  Sound and Brightness, as the user asked (14 px stood out too much).
+  "Coffee Mode" keeps its capital M: the user reads it as a name.
 - **Plasma's "applet is open" line** under the panel is hidden by setting
   `expandedFeedback` invisible up the parent chain. If a Plasma update
   renames it, the line just comes back.

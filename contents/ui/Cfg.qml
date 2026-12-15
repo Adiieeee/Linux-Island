@@ -136,7 +136,7 @@ QtObject {
             "APAGADO": ["Apagado", "Off"],
             "ENCENDIDO": ["Encendido", "On"],
             "SONIDO": ["Sonido", "Sound"],
-            "MODO CAFÉ": ["Modo café", "Coffee mode"],
+            "MODO CAFÉ": ["Modo Café", "Coffee Mode"],
 
             // sonido
             "SALIDA": ["Salida", "Output"],

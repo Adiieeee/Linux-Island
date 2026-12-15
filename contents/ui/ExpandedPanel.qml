@@ -366,7 +366,7 @@ Item {
                                     text: Cfg.capFirst(Cfg.locale.toString(panelClock.dateTime, "dddd, d MMMM"))
                                     color: Theme.fg
                                     font.family: Theme.font
-                                    font.pixelSize: Theme.labelSizeLarge
+                                    font.pixelSize: Theme.labelSize
                                     font.weight: Theme.labelWeight
                                     font.letterSpacing: Theme.labelSpacing
                                 }
