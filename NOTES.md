@@ -468,6 +468,9 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   That button sits under the list, not at its end, so it needs no scrolling.
 - The Wi-Fi/Bluetooth panel has its scrollbar in the sheet's margin
   (`rightMargin: -8`): over the list it covered the cards' right edge.
+- The Wi-Fi toggle is white while Wi-Fi is on, connected or not, and
+  says CONNECTED, NOT CONNECTED or OFF. It used to light only once
+  connected, so Wi-Fi on but not yet on a network looked switched off.
 - Testing offscreen (`qml` with `QT_QPA_PLATFORM=offscreen`) shows layout
   bugs, not the cost of a real popup resize. `console.warn` goes to the
   journal.

@@ -134,8 +134,7 @@ QtObject {
             "OLVIDAR": ["OLVIDAR", "FORGET"],
 
             // tarjetas de la isla
-            "Sin red": ["Sin red", "No network"],
-            "SIN RED": ["SIN RED", "NO NETWORK"],
+            "NO CONECTADO": ["NO CONECTADO", "NOT CONNECTED"],
             "APAGADO": ["APAGADO", "OFF"],
             "ENCENDIDO": ["ENCENDIDO", "ON"],
             "SONIDO": ["SONIDO", "SOUND"],

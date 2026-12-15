@@ -12,9 +12,14 @@ Row {
     signal requestPanel(string mode)
 
     // ── red ──
-    readonly property bool device: Net.connected
-    readonly property bool isWifi: Net.isWifi
+    // lit (white) while Wi-Fi is on, connected or not, or a cable is in:
+    // it used to light only once connected, so Wi-Fi switched on but not
+    // yet on a network looked the same as Wi-Fi off. the line under the
+    // name tells connected from not
     readonly property bool isEthernet: Net.connected && !Net.isWifi
+    // Net.connected trails a switch-off by up to a tick, wifiEnabled doesn't
+    readonly property bool wifiConnected: Net.wifiEnabled && Net.connected && Net.isWifi
+    readonly property bool lit: Net.wifiEnabled || root.isEthernet
 
     // ethernet si hay cable, wifi si no
     Rectangle {
@@ -22,7 +27,7 @@ Row {
         width: root.pillWidth
         height: 52
         radius: Theme.toggleRadius
-        color: root.device ? Theme.inverted : netMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
+        color: root.lit ? Theme.inverted : netMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
 
         Behavior on color {
             ColorAnimation {
@@ -52,7 +57,7 @@ Row {
             width: 34
             height: 34
             radius: height / 2
-            color: root.device ? Theme.invertedFg : Theme.surfaceHigh
+            color: root.lit ? Theme.invertedFg : Theme.surfaceHigh
 
             Behavior on color {
                 ColorAnimation {
@@ -62,8 +67,8 @@ Row {
 
             Text {
                 anchors.centerIn: parent
-                text: !root.device ? "wifi_off" : root.isEthernet ? "lan" : "wifi"
-                color: root.device ? Theme.inverted : Theme.fgDim
+                text: !root.lit ? "wifi_off" : root.isEthernet && !root.wifiConnected ? "lan" : "wifi"
+                color: root.lit ? Theme.inverted : Theme.fgDim
                 font.family: Theme.fontIcons
                 font.pixelSize: 18
             }
@@ -80,13 +85,13 @@ Row {
             Text {
                 width: parent.width
                 text: {
-                    if (!root.device)
-                        return Cfg.t("Sin red");
+                    if (root.wifiConnected)
+                        return Net.connectionName || "Wi-Fi";
                     if (root.isEthernet)
                         return "Ethernet";
-                    return Net.connectionName || "Wi-Fi";
+                    return "Wi-Fi";
                 }
-                color: root.device ? Theme.invertedFg : Theme.fg
+                color: root.lit ? Theme.invertedFg : Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.bodySmall
                 font.weight: Font.Medium
@@ -96,11 +101,13 @@ Row {
             Text {
                 width: parent.width
                 text: {
-                    if (!root.device)
-                        return Cfg.t("SIN RED");
-                    return Cfg.t("CONECTADO");
+                    if (root.wifiConnected || root.isEthernet)
+                        return Cfg.t("CONECTADO");
+                    if (Net.wifiEnabled)
+                        return Cfg.t("NO CONECTADO");
+                    return Cfg.t("APAGADO");
                 }
-                color: root.device ? Theme.invertedFg : Theme.fgDim
+                color: root.lit ? Theme.invertedFg : Theme.fgDim
                 font.letterSpacing: Theme.labelSpacing
                 font.family: Theme.font
                 font.pixelSize: Theme.labelSmall
