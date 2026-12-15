@@ -96,7 +96,8 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   Bold, as the panel clock, was too heavy on the Wi-Fi/Bluetooth tiles,
   and DemiBold still a little; the numbers (clock, percentages) stay Bold.
   The tiles' titles and the header's date are at `labelSize`, the size of
-  Sound and Brightness, as the user asked (14 px stood out too much).
+  Sound and Brightness, as the user asked (14 px stood out too much);
+  CPU, RAM and GPU a step under it (`bodySmall`), too big next to the bars.
   "Coffee Mode" keeps its capital M: the user reads it as a name.
 - **Plasma's "applet is open" line** under the panel is hidden by setting
   `expandedFeedback` invisible up the parent chain. If a Plasma update

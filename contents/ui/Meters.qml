@@ -75,12 +75,13 @@ Column {
             anchors.left: badge.right
             anchors.leftMargin: 9
             anchors.verticalCenter: parent.verticalCenter
-            // RAM is 30 px at the labels' size and weight
-            width: 32
+            // a step under the other labels: at their size CPU, RAM and GPU
+            // looked too big next to the bars
+            width: 30
             text: m.label
             color: Theme.fgDim
             font.family: Theme.font
-            font.pixelSize: Theme.labelSize
+            font.pixelSize: Theme.bodySmall
             font.weight: Theme.labelWeight
             font.letterSpacing: Theme.labelSpacing
         }
