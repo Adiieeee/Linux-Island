@@ -282,7 +282,7 @@ QtObject {
     readonly property int islandBaseHeight: 34
     // and the album art this far right of its plain inset
     readonly property int artNudge: 1
-    readonly property int expandedWidth: 580
+    readonly property int expandedWidth: 520
     readonly property int expandedRadius: shapeXl
     // how much of Plasma's popup frame (the theme's translucent, blurred dialog
     // margin, 12 px with Ant-Dark) stays visible around the open island
