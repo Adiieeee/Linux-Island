@@ -214,10 +214,12 @@ QtObject {
         return "'" + String(s).replace(/'/g, "'\\''") + "'";
     }
 
-    function attempt(id, cmd) {
+    // patience: how long before giving up, in ms (giveUp's 30 s by default)
+    function attempt(id, cmd, patience) {
         root.failed = "";
         root.connecting = id;
         root.activeCmd = cmd;
+        root.giveUp.interval = patience || 30000;
         root.giveUp.restart();
         root.hurry.restart();
         root.runner.connectSource(cmd);
@@ -233,6 +235,7 @@ QtObject {
     }
 
     // red que no responde, no dejar la animación girando para siempre
+    // (interval set by attempt)
     readonly property Timer giveUp: Timer {
         interval: 30000
         onTriggered: {
@@ -254,9 +257,14 @@ QtObject {
     }
 
     // device wifi connect crea y guarda la red sola, sin contraseña para las abiertas
-    function joinNet(ssid, password) {
-        const extra = password ? ` password ${root.quote(password)}` : "";
-        root.attempt(ssid, `nmcli device wifi connect ${root.quote(ssid)}${extra}`);
+    // a protected one gets no password here either: NetworkManager asks
+    // KDE's agent (plasma-nm, in kded) for it, and KDE's own Wi-Fi password
+    // dialog comes up. the control center used to ask first and pass it on,
+    // and KDE's dialog often came up anyway: two prompts. nmcli waits up to
+    // 2 minutes (90 s by default), time to type it, and giveUp a little
+    // longer, so a slow typist isn't marked as failed
+    function joinNet(ssid) {
+        root.attempt(ssid, `nmcli --wait 120 device wifi connect ${root.quote(ssid)}`, 125000);
     }
 
     function disconnectNet(name) {

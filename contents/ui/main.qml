@@ -215,7 +215,7 @@ PlasmoidItem {
     // entering the notch the active window is remembered, and if the popup
     // becomes active within Theme.keyboardReturnWindow after that, the
     // remembered window is activated again. a later activation, a click
-    // into the popup (the wifi password), keeps the keyboard in the popup.
+    // into the popup (the timer's typed time), keeps the keyboard in the popup.
     // Plasma would close its popup as soon as it lost focus, so that's off;
     // the hover timer below closes it
     hideOnWindowDeactivate: false

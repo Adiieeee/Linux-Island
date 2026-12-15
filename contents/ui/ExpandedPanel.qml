@@ -36,7 +36,7 @@ Item {
     // the popup window has the keyboard (main.qml hands it back after a
     // hover-open)
     readonly property bool windowActive: root.Window.active
-    // a text field has the keyboard (the wifi password): stay open while
+    // a text field has the keyboard (the timer's typed time): stay open while
     // the user types, wherever the pointer is
     readonly property bool typing: {
         const f = root.Window.activeFocusItem;
@@ -98,8 +98,8 @@ Item {
     // "timer"
     property string overlay: ""
 
-    // something opened another window (the media card raised its player):
-    // main.qml closes the popup
+    // something opened another window (the media card raised its player,
+    // KDE's Wi-Fi password dialog is coming up): main.qml closes the popup
     signal closeRequested
 
     // a notification was clicked (NotifPanel): main.qml closes the popup
@@ -601,6 +601,7 @@ Item {
                         ConnPanel {
                             mode: root.overlay
                             onClosed: root.closeOverlay()
+                            onHandedOff: root.closeRequested()
                         }
                     }
 

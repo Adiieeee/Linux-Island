@@ -282,10 +282,10 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   read as 1:05 surprised). Until it has focus, a `MouseArea` over it takes
   the first click and selects everything, so typing replaces the time.
   While it has focus, `ExpandedPanel.typing` keeps the control center
-  open (as for the Wi-Fi password), so every other button (−, +, a
-  preset, Start) drops its focus. Start and Enter read what was typed;
-  Esc and an unreadable time put the field back. `qmltestrunner` drives
-  it offscreen (`mouseClick`, `keyClick`).
+  open, so every other button (−, +, a preset, Start) drops its focus.
+  Start and Enter read what was typed; Esc and an unreadable time put the
+  field back. `qmltestrunner` drives it offscreen (`mouseClick`,
+  `keyClick`).
 
 ## Copy and download progress
 
@@ -468,6 +468,16 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   That button sits under the list, not at its end, so it needs no scrolling.
 - The Wi-Fi/Bluetooth panel has its scrollbar in the sheet's margin
   (`rightMargin: -8`): over the list it covered the cards' right edge.
+- **A new Wi-Fi network's password is KDE's to ask.** The panel had its
+  own password field and passed it to `nmcli device wifi connect … password`,
+  and KDE's Wi-Fi dialog often came up as well: asked twice, and the
+  panel's field often didn't work. Now `Net.joinNet` runs nmcli without a
+  password; without `--ask` nmcli asks nobody itself, so NetworkManager
+  asks KDE's agent (plasma-nm's `networkmanagement` kded module), which
+  shows its dialog. The control center closes on that click
+  (`ConnPanel.handedOff`): it's a popup above normal windows and would
+  cover the dialog. nmcli waits 120 s (`--wait`, 90 by default) and
+  `giveUp` 125 s, time to type it.
 - The Wi-Fi toggle is white while Wi-Fi is on, connected or not, and
   says CONNECTED, NOT CONNECTED or OFF. It used to light only once
   connected, so Wi-Fi on but not yet on a network looked switched off.

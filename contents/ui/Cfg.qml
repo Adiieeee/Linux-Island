@@ -104,8 +104,6 @@ QtObject {
             "Conectando…": ["Conectando…", "Connecting…"],
             "Emparejando…": ["Emparejando…", "Pairing…"],
             "No se pudo conectar": ["No se pudo conectar", "Couldn't connect"],
-            "Escribí la contraseña": ["Escribí la contraseña", "Enter the password"],
-            "Contraseña": ["Contraseña", "Password"],
             "Buscando…": ["Buscando…", "Searching…"],
             "Desconocido": ["Desconocido", "Unknown"],
             "Imagen copiada": ["Imagen copiada", "Image copied"],

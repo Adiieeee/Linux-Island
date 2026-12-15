@@ -11,6 +11,10 @@ Item {
     property bool visible_: true
 
     signal closed
+    // a new protected network was clicked: KDE's Wi-Fi password dialog is
+    // about to come up, and the control center (a popup, above normal
+    // windows) would cover it, so ExpandedPanel closes it
+    signal handedOff
 
     // with the sheet's 14 px margin this leaves about as much space under the
     // last card or button as over the title (it was 44: a big empty band)
@@ -52,9 +56,6 @@ Item {
     // is clicked, like KDE's "Show unnamed devices". it resets with the panel
     property bool showAll: false
     readonly property int unnamedCount: mode === "bt" ? Net.btNearby.filter(d => !d.named).length : 0
-
-    // red protegida esperando contraseña
-    property string asking: ""
 
     // fila abierta con clic derecho, una sola a la vez
     property string detail: ""
@@ -282,7 +283,6 @@ Item {
                 readonly property bool isConnected: item?.connected ?? false
                 readonly property bool isBusy: ident !== "" && Net.connecting === ident
                 readonly property bool didFail: ident !== "" && Net.failed === ident
-                readonly property bool askingPass: popup.asking !== "" && popup.asking === ident
 
                 // fila desplegada con clic derecho
                 readonly property bool abierto: popup.detail !== "" && popup.detail === ident
@@ -308,12 +308,11 @@ Item {
                             Net.connectNet(it.name);
                             return;
                         }
-                        // red nueva protegida, pide contraseña primero
-                        if (it.secure) {
-                            popup.asking = cr.askingPass ? "" : cr.ident;
-                            return;
-                        }
-                        Net.joinNet(it.name, "");
+                        // a new one: KDE asks for the password of a
+                        // protected one (Net.joinNet)
+                        Net.joinNet(it.name);
+                        if (it.secure)
+                            popup.handedOff();
                         return;
                     }
 
@@ -344,10 +343,10 @@ Item {
 
                 // each network or device is its own card, like the
                 // notifications; it lights up while hovered, busy or open
-                readonly property bool lit: crMa.containsMouse || detMa.containsMouse || isBusy || askingPass || abierto
+                readonly property bool lit: crMa.containsMouse || detMa.containsMouse || isBusy || abierto
 
                 width: lista.width
-                height: askingPass ? popup.rowH + 54 : abierto ? popup.rowH + detalle.implicitHeight + 14 : popup.rowH
+                height: abierto ? popup.rowH + detalle.implicitHeight + 14 : popup.rowH
                 radius: Theme.shapeMd
                 color: lit ? Theme.surfaceHigh : Theme.surfaceAlt
 
@@ -486,8 +485,6 @@ Item {
                             text: {
                                 if (cr.isBusy)
                                     return popup.mode === "wifi" || cr.isKnown ? Cfg.t("Conectando…") : Cfg.t("Emparejando…");
-                                if (cr.askingPass)
-                                    return Cfg.t("Escribí la contraseña");
                                 if (cr.didFail)
                                     return Cfg.t("No se pudo conectar");
                                 if (cr.isConnected)
@@ -581,7 +578,7 @@ Item {
                     anchors.leftMargin: 54
                     anchors.rightMargin: 12
                     spacing: 12
-                    visible: cr.abierto && !cr.askingPass
+                    visible: cr.abierto
                     opacity: visible ? 1 : 0
 
                     Behavior on opacity {
@@ -622,96 +619,6 @@ Item {
                             peligro: true
                             visible: cr.isKnown
                             onApretado: cr.olvidar()
-                        }
-                    }
-                }
-
-                // ── contraseña ──
-                // solo para redes protegidas sin guardar, se escribe acá mismo
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: fila.bottom
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 12
-                    anchors.topMargin: 4
-                    height: 38
-                    radius: Theme.shapeSm
-                    // the sheet's colour, sunk into the lit card
-                    color: Theme.surface
-                    visible: cr.askingPass
-                    clip: true
-
-                    // el foco va acá, el visible del hijo no cambia cuando se esconde el padre
-                    onVisibleChanged: if (visible) {
-                        passIn.text = "";
-                        passIn.forceActiveFocus();
-                    }
-
-                    TextInput {
-                        id: passIn
-                        anchors.left: parent.left
-                        anchors.right: okBtn.left
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: Theme.fg
-                        font.family: Theme.font
-                        font.pixelSize: Theme.bodySmall
-                        echoMode: TextInput.Password
-                        selectByMouse: true
-                        selectionColor: Qt.alpha(Theme.fg, 0.25)
-                        clip: true
-
-                        onAccepted: okBtn.entrar()
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: passIn.text === ""
-                            text: Cfg.t("Contraseña")
-                            color: Theme.fgDim
-                            font.family: Theme.font
-                            font.pixelSize: Theme.bodySmall
-                        }
-                    }
-
-                    Rectangle {
-                        id: okBtn
-                        anchors.right: parent.right
-                        anchors.rightMargin: 4
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 30
-                        height: 30
-                        radius: height / 2
-                        color: Qt.alpha(Theme.inverted, okMa.containsMouse ? 1 : 0)
-
-                        function entrar() {
-                            if (passIn.text === "")
-                                return;
-                            Net.joinNet(cr.item.name, passIn.text);
-                            popup.asking = "";
-                        }
-
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: Theme.durShort
-                            }
-                        }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "arrow_forward"
-                            color: okMa.containsMouse ? Theme.invertedFg : Theme.fgDim
-                            font.family: Theme.fontIcons
-                            font.pixelSize: 16
-                        }
-
-                        MouseArea {
-                            id: okMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: okBtn.entrar()
                         }
                     }
                 }
