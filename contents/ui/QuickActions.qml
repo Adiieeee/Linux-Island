@@ -54,7 +54,7 @@ Row {
         width: root.width - (root.btnSize + root.spacing) * root.botones
         height: 44
         radius: Theme.shapeLg
-        color: root.coffee ? Theme.inverted : coffeeMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
+        color: root.coffee ? Theme.inverted : coffeeMa.containsMouse ? Theme.fillHigh : Theme.fillAlt
 
         Behavior on color {
             ColorAnimation {
@@ -95,7 +95,7 @@ Row {
             width: 44
             height: 24
             radius: height / 2
-            color: root.coffee ? Theme.invertedFg : Theme.surfaceHigh
+            color: root.coffee ? Theme.invertedFg : Theme.fillHigh
             border.width: root.coffee ? 0 : 2
             border.color: Theme.outline
 
@@ -160,7 +160,7 @@ Row {
         height: 44
         radius: Theme.shapeMd
         // los tres opacos, si no mezclar opaco+translúcido da un fogonazo gris al animar
-        color: ab.on ? Theme.inverted : abMa.pressed ? Theme.surfaceTop : abMa.containsMouse ? Theme.surfaceHigh : Theme.containerHigh
+        color: ab.on ? Theme.inverted : abMa.pressed ? Theme.fillTop : abMa.containsMouse ? Theme.fillHigh : Theme.fillAlt
 
         // empuja al hover, se hunde al apretar
         scale: abMa.pressed ? 0.98 : abMa.containsMouse ? 1.04 : 1.0

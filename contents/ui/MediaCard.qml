@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.mpris as Mpris
 import org.kde.taskmanager as TaskManager
@@ -330,24 +331,28 @@ Item {
     // was opened. grey until the first ones arrive
     readonly property var tonos: Media.cardTones.length === 3 ? Media.cardTones : ["#808080", "#808080", "#808080"]
 
-    Rectangle {
+    Item {
         id: card
         anchors.fill: parent
-        radius: Theme.shapeLg
-        color: Theme.surfaceAlt
+        readonly property real radius: Theme.shapeLg
         clip: true
-        antialiasing: true
 
         // ── manchas de color ──
-        // tres burbujas con los colores de la carátula, moviéndose atrás
-        // nada de multieffect acá: revienta plasmashell (ver readme). canvas con degradado radial en vez
+        // three blobs in the cover's colours drifting behind the card. each
+        // is a radial gradient filling the card's own rounded outline (one
+        // ShapePath each in `fondo` below, as the notch's tint), so the
+        // colour stays inside the card's corners with no clip or mask: clip
+        // doesn't round, a layer would (and MultiEffect/layer crash
+        // plasmashell), and the corners painted over them in the island's
+        // colour before would show as dark squares on the glass.
+        // the items below only carry the blobs' moving centres
         Item {
             id: liquido
             anchors.fill: parent
-            // clip no redondea, por eso el margen igual al radio de la tarjeta
+            // the blobs' paths are measured from here, one radius in (where
+            // the old clipped canvas sat), so they swing where they did
             anchors.margins: card.radius
             visible: root.artUrl !== ""
-            opacity: 1.0
 
             // the control center's popup is on screen. Qt keeps animating
             // items in a hidden window (measured: ~144 updates a second
@@ -361,7 +366,6 @@ Item {
 
             component Mancha: Item {
                 id: mancha
-                property color tono: "#808080"
                 property int periodo: 9000
                 property real desdeX: 0
                 property real hastaX: 0
@@ -377,43 +381,6 @@ Item {
                 // popup was created
                 x: mancha.desdeX - mancha.width / 2
                 y: mancha.desdeY - mancha.height / 2
-
-                // se pinta chico (220px) y se estira, mucho más liviano y sin escalones
-                Canvas {
-                    id: lienzo
-                    anchors.centerIn: parent
-                    width: 220
-                    height: 220
-                    scale: mancha.width / width
-                    // smooth para que el estirado no salga en bloques
-                    smooth: true
-
-                    onPaint: {
-                        const ctx = getContext("2d");
-                        ctx.reset();
-
-                        const r = width / 2;
-                        const g = ctx.createRadialGradient(r, r, 0, r, r, r);
-
-                        // curva tipo campana ancha, llena casi todo y se va a nada en el borde
-                        const c = mancha.tono;
-                        for (var i = 0; i <= 24; i++) {
-                            const t = i / 24;
-                            g.addColorStop(t, Qt.rgba(c.r, c.g, c.b, 1 - Math.exp(-1.15 * (1 - t * t))));
-                        }
-
-                        ctx.fillStyle = g;
-                        ctx.fillRect(0, 0, width, height);
-                    }
-
-                    // cambio de canción: repinta directo, sin cruce de color (cuesta mucho acá adentro)
-                    Connections {
-                        target: mancha
-                        function onTonoChanged() {
-                            lienzo.requestPaint();
-                        }
-                    }
-                }
 
                 // cada mancha va y viene sola, tiempos distintos para que no se repita
                 // los valores son el centro de la mancha, no la esquina (si no, queda siempre afuera)
@@ -450,7 +417,7 @@ Item {
             }
 
             Mancha {
-                tono: root.tonos[0]
+                id: mancha0
                 periodo: 9000
                 desdeX: card.width * 0.15
                 hastaX: card.width * 0.55
@@ -458,7 +425,7 @@ Item {
                 hastaY: card.height * 0.8
             }
             Mancha {
-                tono: root.tonos[1]
+                id: mancha1
                 periodo: 12000
                 desdeX: card.width * 0.75
                 hastaX: card.width * 0.35
@@ -466,7 +433,7 @@ Item {
                 hastaY: card.height * 0.2
             }
             Mancha {
-                tono: root.tonos[2]
+                id: mancha2
                 periodo: 15000
                 desdeX: card.width * 0.45
                 hastaX: card.width * 0.85
@@ -475,54 +442,98 @@ Item {
             }
         }
 
-        // velo oscuro para que el texto blanco se siga leyendo
-        Rectangle {
+        Shape {
+            id: fondo
             anchors.fill: parent
-            radius: card.radius
-            antialiasing: true
-            color: Theme.surfaceAlt
-            opacity: root.artUrl !== "" ? 0.45 : 1
-        }
+            preferredRendererType: Shape.CurveRenderer
 
-        // ── esquinas ──
-        // clip no redondea, las manchas pintan las esquinas cuadradas
-        // se tapan a mano con canvas, nada de multieffect (revienta plasmashell)
-        Canvas {
-            id: esquinas
-            anchors.fill: parent
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
+            // the card's rounded outline, shared by every layer
+            readonly property string outline: {
+                const w = fondo.width, h = fondo.height, r = Math.min(card.radius, w / 2, h / 2);
+                return `M ${r} 0 L ${w - r} 0 A ${r} ${r} 0 0 1 ${w} ${r} L ${w} ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} L ${r} ${h} A ${r} ${r} 0 0 1 0 ${h - r} L 0 ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
+            }
 
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.reset();
+            // one blob, centred on its Mancha. the stops follow the curve the
+            // canvas painted, 1 - e^(-1.15·(1 - t²)): it fills most of the
+            // blob and only fades to nothing at the edge
+            component Blob: ShapePath {
+                id: blob
+                // Item, not Mancha: typed as the inline component, the
+                // assignment fails at run time ("Unable to assign Mancha to
+                // ANON_QML_IC_Mancha"; found on branch notch-experiment)
+                required property Item mancha
+                required property color tone
+                readonly property real a: liquido.visible ? 1 : 0
 
-                const r = card.radius;
-                const w = width;
-                const h = height;
+                strokeWidth: -1
+                fillGradient: RadialGradient {
+                    centerX: liquido.x + blob.mancha.x + blob.mancha.width / 2
+                    centerY: liquido.y + blob.mancha.y + blob.mancha.height / 2
+                    centerRadius: blob.mancha.width / 2
+                    focalX: centerX
+                    focalY: centerY
 
-                // x, y del cuadradito, centro x, centro y
-                const cuatro = [[0, 0, r, r], [w - r, 0, w - r, r], [0, h - r, r, h - r], [w - r, h - r, w - r, h - r]];
+                    GradientStop {
+                        position: 0
+                        color: Qt.alpha(blob.tone, 0.683 * blob.a)
+                    }
+                    GradientStop {
+                        position: 0.25
+                        color: Qt.alpha(blob.tone, 0.660 * blob.a)
+                    }
+                    GradientStop {
+                        position: 0.5
+                        color: Qt.alpha(blob.tone, 0.578 * blob.a)
+                    }
+                    GradientStop {
+                        position: 0.75
+                        color: Qt.alpha(blob.tone, 0.394 * blob.a)
+                    }
+                    GradientStop {
+                        position: 0.9
+                        color: Qt.alpha(blob.tone, 0.196 * blob.a)
+                    }
+                    GradientStop {
+                        position: 1
+                        color: Qt.alpha(blob.tone, 0)
+                    }
+                }
 
-                for (var i = 0; i < cuatro.length; i++) {
-                    const c = cuatro[i];
-                    ctx.save();
+                PathSvg {
+                    path: fondo.outline
+                }
+            }
 
-                    // solo dentro del cuadrado r×r
-                    ctx.beginPath();
-                    ctx.rect(c[0], c[1], r, r);
-                    ctx.clip();
+            // the card itself: macOS's grey on the glass
+            ShapePath {
+                fillColor: Theme.fillAlt
+                strokeWidth: -1
 
-                    ctx.fillStyle = Theme.surface;
-                    ctx.fillRect(c[0], c[1], r, r);
+                PathSvg {
+                    path: fondo.outline
+                }
+            }
 
-                    // borra el cuarto de círculo, abajo sigue la mancha
-                    ctx.globalCompositeOperation = "destination-out";
-                    ctx.beginPath();
-                    ctx.arc(c[2], c[3], r, 0, 2 * Math.PI);
-                    ctx.fill();
+            Blob {
+                mancha: mancha0
+                tone: root.tonos[0]
+            }
+            Blob {
+                mancha: mancha1
+                tone: root.tonos[1]
+            }
+            Blob {
+                mancha: mancha2
+                tone: root.tonos[2]
+            }
 
-                    ctx.restore();
+            // velo oscuro para que el texto blanco se siga leyendo
+            ShapePath {
+                fillColor: Qt.alpha(Theme.surfaceAlt, liquido.visible ? 0.45 : 0)
+                strokeWidth: -1
+
+                PathSvg {
+                    path: fondo.outline
                 }
             }
         }
@@ -541,7 +552,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 radius: Theme.shapeSm
-                color: Theme.containerHighest
+                color: Theme.fillHigh
             }
 
             // loaded without showing, to tell whether the cover loaded (the

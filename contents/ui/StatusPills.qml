@@ -27,7 +27,7 @@ Row {
         width: root.pillWidth
         height: 52
         radius: Theme.toggleRadius
-        color: root.lit ? Theme.inverted : netMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
+        color: root.lit ? Theme.inverted : netMa.containsMouse ? Theme.fillHigh : Theme.fillAlt
 
         Behavior on color {
             ColorAnimation {
@@ -57,7 +57,7 @@ Row {
             width: 34
             height: 34
             radius: height / 2
-            color: root.lit ? Theme.invertedFg : Theme.surfaceHigh
+            color: root.lit ? Theme.invertedFg : Theme.fillHigh
 
             Behavior on color {
                 ColorAnimation {
@@ -126,7 +126,7 @@ Row {
         width: root.pillWidth
         height: 52
         radius: Theme.toggleRadius
-        color: on ? Theme.inverted : btMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
+        color: on ? Theme.inverted : btMa.containsMouse ? Theme.fillHigh : Theme.fillAlt
 
         Behavior on color {
             ColorAnimation {
@@ -142,7 +142,7 @@ Row {
             width: 34
             height: 34
             radius: height / 2
-            color: btPill.on ? Theme.invertedFg : Theme.surfaceHigh
+            color: btPill.on ? Theme.invertedFg : Theme.fillHigh
 
             Behavior on color {
                 ColorAnimation {

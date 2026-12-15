@@ -32,7 +32,7 @@ Rectangle {
 
     implicitHeight: rows.implicitHeight + 20
     radius: Theme.shapeLg
-    color: Theme.containerHigh
+    color: Theme.fillAlt
 
     // which dropdown is open: "", "sound", "screens"
     property string menu: ""
@@ -300,7 +300,7 @@ Rectangle {
                 width: parent.width
                 height: 6
                 radius: 3
-                color: Theme.containerHighest
+                color: Theme.fillHigh
 
                 Rectangle {
                     width: track.width * Math.min(trackArea.fillTo, row.boostFrom)

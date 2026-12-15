@@ -70,7 +70,7 @@ Item {
         anchors.bottom: parent.bottom
         width: parent.width * 0.42
         radius: Theme.shapeLg
-        color: recMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
+        color: recMa.containsMouse ? Theme.fillHigh : Theme.fillAlt
 
         Behavior on color {
             ColorAnimation {
@@ -97,9 +97,9 @@ Item {
             width: 30
             height: 30
             radius: height / 2
-            // a step above surfaceHigh on hover, or it vanishes when
-            // the whole card hovers to surfaceHigh
-            color: Recorder.recording ? "transparent" : recBtnMa.containsMouse ? Theme.surfaceTop : Theme.surfaceHigh
+            // a step above fillHigh on hover, or it vanishes when
+            // the whole card hovers to fillHigh
+            color: Recorder.recording ? Qt.alpha(Theme.fg, 0) : recBtnMa.containsMouse ? Theme.fillTop : Theme.fillHigh
             border.width: 1.5
             border.color: Recorder.recording ? Theme.alert : Theme.outline
 
@@ -207,7 +207,7 @@ Item {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         radius: Theme.shapeLg
-        color: Theme.containerHigh
+        color: Theme.fillAlt
 
         Meters {
             anchors.left: parent.left
