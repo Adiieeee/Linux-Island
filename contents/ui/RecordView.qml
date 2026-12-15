@@ -66,7 +66,7 @@ Item {
                     color: Theme.fg
                     font.family: Theme.font
                     font.pixelSize: Theme.titleSmall
-                    font.weight: Font.Bold
+                    font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                 }
 
@@ -167,7 +167,8 @@ Item {
                 text: "FPS"
                 color: Theme.fgDim
                 font.family: Theme.font
-                font.pixelSize: Theme.labelSmall
+                font.pixelSize: Theme.bodySmall
+                font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }
 
@@ -202,7 +203,8 @@ Item {
                 text: Cfg.t("MODO")
                 color: Theme.fgDim
                 font.family: Theme.font
-                font.pixelSize: Theme.labelSmall
+                font.pixelSize: Theme.bodySmall
+                font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }
 
@@ -238,7 +240,8 @@ Item {
                 text: Cfg.t("CARPETA")
                 color: Theme.fgDim
                 font.family: Theme.font
-                font.pixelSize: Theme.labelSmall
+                font.pixelSize: Theme.bodySmall
+                font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }
 

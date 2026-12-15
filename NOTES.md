@@ -89,7 +89,12 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   values changed. Text from outside goes through `Cfg.capFirst`: Spanish
   day and month names come lowercase from the locale, the weather in
   title case from the BBC. `Theme.labelSpacing` is 0, since tracking made
-  for capitals looked loose on lower case.
+  for capitals looked loose on lower case. In lower case the labels also
+  looked thin and small at 10–11 px and regular weight, so they went up to
+  12–13 px (`bodySmall`/`bodyMedium`, not the `label*` sizes, which the
+  notch shares) at `Theme.labelWeight`, Bold like the panel clock; the
+  Wi-Fi/Bluetooth titles went to 13 px with them, to stay above their
+  state line.
 - **Plasma's "applet is open" line** under the panel is hidden by setting
   `expandedFeedback` invisible up the parent chain. If a Plasma update
   renames it, the line just comes back.

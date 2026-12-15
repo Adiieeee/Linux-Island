@@ -93,8 +93,8 @@ Row {
                 }
                 color: root.lit ? Theme.invertedFg : Theme.fg
                 font.family: Theme.font
-                font.pixelSize: Theme.bodySmall
-                font.weight: Font.Medium
+                font.pixelSize: Theme.bodyMedium
+                font.weight: Theme.labelWeight
                 elide: Text.ElideRight
             }
 
@@ -110,7 +110,8 @@ Row {
                 color: root.lit ? Theme.invertedFg : Theme.fgDim
                 font.letterSpacing: Theme.labelSpacing
                 font.family: Theme.font
-                font.pixelSize: Theme.labelSmall
+                font.pixelSize: Theme.bodySmall
+                font.weight: Theme.labelWeight
                 elide: Text.ElideRight
             }
         }
@@ -172,8 +173,8 @@ Row {
                 text: "Bluetooth"
                 color: btPill.on ? Theme.invertedFg : Theme.fg
                 font.family: Theme.font
-                font.pixelSize: Theme.bodySmall
-                font.weight: Font.Medium
+                font.pixelSize: Theme.bodyMedium
+                font.weight: Theme.labelWeight
                 elide: Text.ElideRight
             }
 
@@ -187,7 +188,8 @@ Row {
                 color: btPill.on ? Theme.invertedFg : Theme.fgDim
                 font.letterSpacing: Theme.labelSpacing
                 font.family: Theme.font
-                font.pixelSize: Theme.labelSmall
+                font.pixelSize: Theme.bodySmall
+                font.weight: Theme.labelWeight
                 elide: Text.ElideRight
             }
         }

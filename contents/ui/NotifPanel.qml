@@ -289,7 +289,8 @@ Item {
                 text: Cfg.t("NOTIFICACIONES")
                 color: Theme.fg
                 font.family: Theme.font
-                font.pixelSize: Theme.labelSmall
+                font.pixelSize: Theme.bodySmall
+                font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }
 
@@ -362,7 +363,7 @@ Item {
                     color: Notifs.muted ? Theme.invertedFg : Theme.fg
                     font.family: Theme.font
                     font.pixelSize: Theme.bodySmall
-                    font.weight: Font.Medium
+                    font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                 }
 
@@ -408,7 +409,7 @@ Item {
                     color: Theme.fg
                     font.family: Theme.font
                     font.pixelSize: Theme.bodySmall
-                    font.weight: Font.Medium
+                    font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                 }
 
@@ -427,8 +428,8 @@ Item {
             text: popup.count + " " + Cfg.t("EN LA BANDEJA")
             color: Theme.fg
             font.family: Theme.font
-            font.pixelSize: Theme.labelSmall
-            font.weight: Font.Medium
+            font.pixelSize: Theme.bodySmall
+            font.weight: Theme.labelWeight
             font.letterSpacing: Theme.labelSpacing
             visible: popup.count > 0
         }
@@ -631,7 +632,7 @@ Item {
                 color: Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.bodySmall
-                font.weight: Font.Medium
+                font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }
         }

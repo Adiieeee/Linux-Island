@@ -83,7 +83,7 @@ Row {
             font.letterSpacing: Theme.labelSpacing
             font.family: Theme.font
             font.pixelSize: Theme.bodyMedium
-            font.weight: Font.Medium
+            font.weight: Theme.labelWeight
         }
 
         // interruptor m3

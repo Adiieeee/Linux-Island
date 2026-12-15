@@ -152,6 +152,9 @@ QtObject {
     // labels are in sentence case now: tracking made for capitals (1.2)
     // looked loose on lower case
     readonly property real labelSpacing: 0
+    // and drawn heavy, like the panel clock (Bold): in lower case at the
+    // old 10–11 px and regular weight they looked thin
+    readonly property int labelWeight: Font.Bold
 
     // ── forma ──
     // círculos para acciones sueltas, píldoras con texto, esquinas generosas

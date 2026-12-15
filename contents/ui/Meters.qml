@@ -79,7 +79,8 @@ Column {
             text: m.label
             color: Theme.fgDim
             font.family: Theme.font
-            font.pixelSize: Theme.labelSmall
+            font.pixelSize: Theme.bodySmall
+            font.weight: Theme.labelWeight
             font.letterSpacing: Theme.labelSpacing
         }
 

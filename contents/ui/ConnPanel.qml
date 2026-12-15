@@ -108,7 +108,8 @@ Item {
                     text: popup.mode === "wifi" ? Cfg.t("RED") : Cfg.t("DISPOSITIVOS")
                     color: Theme.fgDim
                     font.family: Theme.font
-                    font.pixelSize: Theme.labelSmall
+                    font.pixelSize: Theme.bodySmall
+                    font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                 }
 
@@ -177,7 +178,7 @@ Item {
                     font.letterSpacing: Theme.labelSpacing
                     font.family: Theme.font
                     font.pixelSize: Theme.bodyMedium
-                    font.weight: Font.Medium
+                    font.weight: Theme.labelWeight
                 }
 
                 // interruptor m3
@@ -257,8 +258,8 @@ Item {
                     text: ab.etiqueta
                     color: ab.fuerte ? Theme.invertedFg : ab.peligro ? Theme.alert : Theme.fg
                     font.family: Theme.font
-                    font.pixelSize: Theme.labelSmall
-                    font.weight: Font.Medium
+                    font.pixelSize: Theme.bodySmall
+                    font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                 }
 
@@ -628,8 +629,8 @@ Item {
                 leftPadding: 4
                 color: Theme.fgDim
                 font.family: Theme.font
-                font.pixelSize: Theme.labelSmall
-                font.weight: Font.Medium
+                font.pixelSize: Theme.bodySmall
+                font.weight: Theme.labelWeight
                 font.letterSpacing: Theme.labelSpacing
             }
 
@@ -812,7 +813,7 @@ Item {
                             color: Theme.fg
                             font.family: Theme.font
                             font.pixelSize: Theme.bodySmall
-                            font.weight: Font.Medium
+                            font.weight: Theme.labelWeight
                             font.letterSpacing: Theme.labelSpacing
                         }
 
