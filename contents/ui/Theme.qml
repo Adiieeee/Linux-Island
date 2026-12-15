@@ -11,6 +11,9 @@ import "."
 //   3. all text in the system font; labels uppercase with letterspacing
 //   4. sin gradientes/sombras/tintes, el contraste hace todo
 //   5. pares invertidos (tarjeta blanca+negra) para dar ritmo
+//   6. (branch experiment-ui2) the control center is glass: translucent
+//      fills on it (fillAlt…), never opaque greys, and a specular rim, the
+//      one gradient besides the cover's colours. see "glass" below
 QtObject {
     // ── color ──
     // el usuario elige cuatro: fondo, tarjeta, invertida y alerta. los escalones
@@ -57,6 +60,36 @@ QtObject {
 
     // único color del sistema, solo estados críticos
     readonly property color alert: Cfg.colorAlerta
+
+    // ── glass (branch experiment-ui2) ──
+    // the control center as macOS's liquid glass: its fill lets the desktop
+    // show through, blurred by KWin behind Plasma's popup. no blur in here
+    // (MultiEffect and layer blur crash plasmashell, hard rule 3), and no
+    // refraction either, which would need a shader. Plasma's frame is
+    // painted under the whole popup (Ant-Dark: #192124 at 70 %), so the
+    // glass is never clearer than that frame
+    readonly property color islandFill: Qt.alpha(surface, 0.35)
+    // the cards on the glass in macOS's grey: the text colour at a low
+    // opacity rather than an opaque grey, so the glass shows through them
+    // too. a hover from one step to the next keeps the colour and only
+    // changes the opacity, so there's no grey flash (hard rule 6). the
+    // dropdowns and the panels' sheets keep the opaque greys above: they
+    // cover what's under them
+    readonly property color fillAlt: Qt.alpha(fg, 0.10)
+    readonly property color fillHigh: Qt.alpha(fg, 0.15)
+    readonly property color fillTop: Qt.alpha(fg, 0.20)
+    // the empty part of the hardware meters' bars, on a glass card
+    readonly property color fillTrack: Qt.alpha(fg, 0.22)
+    // the glass's specular rim: a 1 px line round the control center's
+    // edge, the text colour at these opacities: brightest along the top, as
+    // if lit from above, faint down the sides, a little brighter again at
+    // the bottom. it fades from top to side (and side to bottom) over
+    // rimFade px
+    readonly property int rimWidth: 1
+    readonly property real rimTop: 0.40
+    readonly property real rimSide: 0.08
+    readonly property real rimBottom: 0.16
+    readonly property int rimFade: 48
 
     // interpola dos colores, t va de 0 (a) a 1 (b)
     function mezcla(a, b, t) {

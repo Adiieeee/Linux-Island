@@ -124,9 +124,24 @@ Item {
     // CurveRenderer antialiases without layer.enabled (hard rule 3)
     component IslandShape: Shape {
         id: shp
-        property color fill: Theme.surface
-        readonly property real t: Theme.islandCorner
-        readonly property real c: Theme.islandCorner * Theme.islandCornerPull
+        // the glass (Theme.islandFill), unless set
+        property color fill: Theme.islandFill
+        // the glass's specular rim along the edge (Theme.rim*)
+        property bool rim: false
+
+        // the outline as SVG path data, moved in by `inset` with its corners
+        // concentric (radius less by inset): the rim is the band between
+        // islandPath(0) and islandPath(Theme.rimWidth)
+        function islandPath(inset: real): string {
+            const i = inset, t = Math.max(0, Theme.islandCorner - i), c = t * Theme.islandCornerPull;
+            const x0 = i, y0 = i, x1 = shp.width - i, y1 = shp.height - i;
+            if (x1 <= x0 || y1 <= y0)
+                return "";
+            return `M ${x0 + t} ${y0} L ${x1 - t} ${y0} C ${x1 - c} ${y0} ${x1} ${y0 + c} ${x1} ${y0 + t} `
+                + `L ${x1} ${y1 - t} C ${x1} ${y1 - c} ${x1 - c} ${y1} ${x1 - t} ${y1} `
+                + `L ${x0 + t} ${y1} C ${x0 + c} ${y1} ${x0} ${y1 - c} ${x0} ${y1 - t} `
+                + `L ${x0} ${y0 + t} C ${x0} ${y0 + c} ${x0 + c} ${y0} ${x0 + t} ${y0} Z`;
+        }
 
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
@@ -134,56 +149,45 @@ Item {
         ShapePath {
             fillColor: shp.fill
             strokeWidth: -1
-            startX: shp.t
-            startY: 0
 
-            PathLine {
-                x: shp.width - shp.t
-                y: 0
+            PathSvg {
+                path: shp.islandPath(0)
             }
-            PathCubic {
-                x: shp.width
-                y: shp.t
-                control1X: shp.width - shp.c
-                control1Y: 0
-                control2X: shp.width
-                control2Y: shp.c
+        }
+
+        // brightest along the top, as if lit from above, faint down the
+        // sides and a little brighter again at the bottom. a filled band,
+        // odd-even between the outline and its inset copy, not a stroke: a
+        // stroke is centred on the path and half of it would fall outside
+        ShapePath {
+            fillRule: ShapePath.OddEvenFill
+            strokeWidth: -1
+            fillGradient: LinearGradient {
+                x1: 0
+                y1: 0
+                x2: 0
+                y2: shp.height
+
+                GradientStop {
+                    position: 0
+                    color: Qt.alpha(Theme.fg, Theme.rimTop)
+                }
+                GradientStop {
+                    position: Math.min(0.4, Theme.rimFade / Math.max(1, shp.height))
+                    color: Qt.alpha(Theme.fg, Theme.rimSide)
+                }
+                GradientStop {
+                    position: Math.max(0.6, 1 - Theme.rimFade / Math.max(1, shp.height))
+                    color: Qt.alpha(Theme.fg, Theme.rimSide)
+                }
+                GradientStop {
+                    position: 1
+                    color: Qt.alpha(Theme.fg, Theme.rimBottom)
+                }
             }
-            PathLine {
-                x: shp.width
-                y: shp.height - shp.t
-            }
-            PathCubic {
-                x: shp.width - shp.t
-                y: shp.height
-                control1X: shp.width
-                control1Y: shp.height - shp.c
-                control2X: shp.width - shp.c
-                control2Y: shp.height
-            }
-            PathLine {
-                x: shp.t
-                y: shp.height
-            }
-            PathCubic {
-                x: 0
-                y: shp.height - shp.t
-                control1X: shp.c
-                control1Y: shp.height
-                control2X: 0
-                control2Y: shp.height - shp.c
-            }
-            PathLine {
-                x: 0
-                y: shp.t
-            }
-            PathCubic {
-                x: shp.t
-                y: 0
-                control1X: 0
-                control1Y: shp.c
-                control2X: shp.c
-                control2Y: 0
+
+            PathSvg {
+                path: shp.rim ? shp.islandPath(0) + shp.islandPath(Theme.rimWidth) : ""
             }
         }
     }
@@ -200,6 +204,7 @@ Item {
 
         IslandShape {
             z: -1
+            rim: true
         }
 
         // ── panel ──

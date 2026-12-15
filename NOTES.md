@@ -69,6 +69,19 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   undone in the same instant; a `Column` updates its height a frame late;
   and Plasma applies min, preferred and max one by one, so `main.qml` sets
   them in an order that keeps min ≤ max.
+- **Glass (branch experiment-ui2).** The island's fill is translucent
+  (`Theme.islandFill`), so the desktop shows through, blurred by KWin
+  behind Plasma's popup; nothing is blurred in the applet (hard rule 3).
+  Plasma's frame is still painted under the whole popup (Ant-Dark's
+  `dialogs/background.svg`: #192124 at 70 %), so at most about 30 % of the
+  desktop shows, tinted by it. A 1 px specular rim (`Theme.rim*`) runs
+  round the edge: a band between `islandPath(0)` and `islandPath(1)`,
+  odd-even filled with a vertical gradient (a stroke is centred on the
+  path, half of it would fall outside). The cards use translucent white
+  (`fillAlt`/`High`/`Top`); the dropdowns and the panels' sheets stay
+  opaque, since they cover what's under them. An earlier take on
+  `notch-experiment` came with other macOS changes and was rejected as a
+  whole (2026-12-08).
 - **Plasma's "applet is open" line** under the panel is hidden by setting
   `expandedFeedback` invisible up the parent chain. If a Plasma update
   renames it, the line just comes back.
