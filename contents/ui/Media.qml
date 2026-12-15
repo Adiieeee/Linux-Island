@@ -107,6 +107,10 @@ QtObject {
     // the card's own pick through its arrows; null = follow active
     property var picked: null
     readonly property var cardPlayer: root.picked ?? root.active
+    // the card player's cover's three colours, for the media card's blobs.
+    // worked out by a CoverTones in the panel's window (CompactPill), which
+    // is always on screen, so they're ready before the control center opens
+    property var cardTones: []
     readonly property bool canStep: root.players.length > 1
 
     // a web browser's player: YouTube and every other site. Plasma's MPRIS

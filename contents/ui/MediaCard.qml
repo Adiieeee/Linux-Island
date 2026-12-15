@@ -325,27 +325,10 @@ Item {
 
     implicitHeight: 118
 
-    // colores de la carátula via kirigami
-    // hay que pasarle la Image ya cargada, no la url: con url remota da gris
-    Kirigami.ImageColors {
-        id: paleta
-        source: artImg.status === Image.Ready ? artImg : null
-    }
-
-    // see artImg.onSourceChanged. an uncached cover goes through Loading, so
-    // the source binding above changes and recomputes on its own
-    function refreshTones() {
-        if (artImg.status === Image.Ready)
-            paleta.update();
-    }
-
-    // tono real de la carátula (palette), no highlight/average que a veces inventan un color que no está
-    readonly property var tonos: {
-        const p = paleta.palette;
-        if (!p || p.length === 0)
-            return [paleta.dominant, paleta.dominant, paleta.dominant];
-        return [p[0].color, p[Math.min(1, p.length - 1)].color, p[Math.min(2, p.length - 1)].color];
-    }
+    // the cover's three colours, worked out in the panel's window (see
+    // CoverTones): read here, in the hidden popup, they stayed grey until it
+    // was opened. grey until the first ones arrive
+    readonly property var tonos: Media.cardTones.length === 3 ? Media.cardTones : ["#808080", "#808080", "#808080"]
 
     Rectangle {
         id: card
@@ -561,7 +544,8 @@ Item {
                 color: Theme.containerHighest
             }
 
-            // se carga igual sin mostrarse, kirigami saca el color de acá
+            // loaded without showing, to tell whether the cover loaded (the
+            // rounded copy below shows it)
             Image {
                 id: artImg
                 anchors.fill: parent
@@ -572,12 +556,6 @@ Item {
                 sourceSize.width: 92
                 sourceSize.height: 92
                 visible: false
-                // a cover already in Qt's image cache loads at once and status
-                // stays Ready, so paleta's source binding never changes and
-                // it kept the previous cover's colours (YouTube → Spotify →
-                // YouTube stayed blue). recompute after every new picture;
-                // callLater runs once the new source has loaded
-                onSourceChanged: Qt.callLater(root.refreshTones)
             }
 
             // shadowedimage redondea de verdad, un rectangle+clip la dejaba cuadrada

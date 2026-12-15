@@ -49,42 +49,30 @@ Item {
     // date stays, between the art and the waveform
     readonly property bool untitled: Lyrics.key === ""
 
-    // ── the cover's colours, for the tint (as on the media card) ──
-    // only with the tint turned on (Cfg.tintIsland, off by default: the
-    // notch is black like the control center); off, the cover isn't loaded
-    // a second time and no colours are worked out.
-    // ImageColors needs the loaded Image, not the URL: given a remote URL it
-    // returns grey
-    Image {
-        id: artImg
-        source: Cfg.tintIsland ? root.artUrl : ""
-        asynchronous: true
-        sourceSize.width: 92
-        sourceSize.height: 92
-        visible: false
-        // a cached cover loads at once and status stays Ready, so paleta's
-        // source never changes and it kept the previous cover's colours.
-        // recompute after every new picture (as in MediaCard)
-        onSourceChanged: Qt.callLater(root.refreshTones)
+    // ── the covers' colours ──
+    // worked out here, in the panel's window, which is always on screen
+    // (CoverTones: ImageColors can't read a cover in a hidden window).
+    // the notch's own, for the tint: only with the tint turned on
+    // (Cfg.tintIsland, off by default: the notch is black like the control
+    // center); off, the cover isn't loaded a second time
+    CoverTones {
+        id: notchCover
+        url: Cfg.tintIsland ? root.artUrl : ""
     }
 
-    Kirigami.ImageColors {
-        id: paleta
-        source: artImg.status === Image.Ready ? artImg : null
+    // the media card's (Media.cardTones), for its player, which the card's
+    // arrows can set apart from the notch's. not in the copy over a game
+    // (notchOnly): the panel's one is still there
+    CoverTones {
+        id: cardCover
+        url: root.notchOnly ? "" : (Media.cardPlayer?.artUrl ?? "")
     }
 
-    function refreshTones() {
-        if (artImg.status === Image.Ready)
-            paleta.update();
-    }
-
-    // the palette's real colours by area, like MediaCard.tonos (highlight and
-    // average are computed and can invent a colour that isn't on the cover)
-    readonly property var tones: {
-        const p = paleta.palette;
-        if (!p || p.length === 0)
-            return [paleta.dominant, paleta.dominant, paleta.dominant];
-        return [p[0].color, p[Math.min(1, p.length - 1)].color, p[Math.min(2, p.length - 1)].color];
+    Binding {
+        target: Media
+        property: "cardTones"
+        value: cardCover.tones
+        when: !root.notchOnly
     }
 
     // ── what the middle shows ──
@@ -368,8 +356,8 @@ Item {
         NotchShape {
             anchors.fill: parent
             flipped: root.bottomEdge
-            tones: root.tones
-            tint: Cfg.tintIsland && root.media && artImg.status === Image.Ready ? 1 : 0
+            tones: notchCover.tones
+            tint: Cfg.tintIsland && root.media && notchCover.ready ? 1 : 0
         }
 
         // ── album art, round ──

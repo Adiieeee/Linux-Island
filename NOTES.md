@@ -142,10 +142,18 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   Blobs are 1.4× the card's width, move by their centre and start on their
   path.
 - Colours come from `ImageColors.palette` (real colours by area), not
-  `highlight` or `average`. `ImageColors` needs the loaded `Image`, not a
-  URL, and a cover already in Qt's cache never changes `status`, so
-  `artImg.onSourceChanged` calls `paleta.update()` through `Qt.callLater`.
-  The notch's tint has the same fix.
+  `highlight` or `average`, worked out by `CoverTones`. `ImageColors`
+  needs the loaded `Image`, not a URL, and a cover already in Qt's cache
+  never changes `status`, so `onSourceChanged` calls `update()` through
+  `Qt.callLater`.
+- **Only in a window on screen.** `ImageColors` grabs the `Image`, and in
+  a hidden window it gives up and keeps Kirigami's fallback colour
+  (tested offscreen: no palette in a hidden window, three colours in a
+  shown one). The card worked its colours out in the popup, so a song
+  that started with it closed left the card grey until it had been open
+  a while. Both `CoverTones` (the card's, published as `Media.cardTones`,
+  and the notch tint's) live in `CompactPill`, in the panel's window,
+  which is always up.
 - Animations keep running in a hidden window (~144 updates a second), so
   the blobs use `paused` while the popup is hidden. Not `running: false`,
   which restarts them, and `paused` is ignored on a stopped animation.
