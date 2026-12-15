@@ -68,7 +68,7 @@ Item {
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: parent.width * 0.42
+        width: parent.width * 0.36
         radius: Theme.shapeLg
         color: recMa.containsMouse ? Theme.fillHigh : Theme.fillAlt
 
