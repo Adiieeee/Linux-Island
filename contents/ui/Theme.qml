@@ -67,8 +67,9 @@ QtObject {
     // (MultiEffect and layer blur crash plasmashell, hard rule 3), and no
     // refraction either, which would need a shader. Plasma's frame is
     // painted under the whole popup (Ant-Dark: #192124 at 70 %), so the
-    // glass is never clearer than that frame
-    readonly property color islandFill: Qt.alpha(surface, 0.35)
+    // glass is never clearer than that frame. 35 % let about a fifth of
+    // the desktop through and read as solid; 10 % lets about 27 % through
+    readonly property color islandFill: Qt.alpha(surface, 0.10)
     // the cards on the glass in macOS's grey: the text colour at a low
     // opacity rather than an opaque grey, so the glass shows through them
     // too. a hover from one step to the next keeps the colour and only
