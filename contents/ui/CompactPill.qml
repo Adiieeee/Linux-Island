@@ -198,6 +198,9 @@ Item {
         return Math.max(0, Math.min(gap, cap));
     }
     readonly property real capsuleHeight: root.height + 2 * root.reach
+    // the dots and the clock grow or shrink with the bar, as the art and
+    // the waveform below do (Theme.islandBaseHeight)
+    readonly property real sizeRatio: root.horizontal && root.capsuleHeight > 0 ? root.capsuleHeight / Theme.islandBaseHeight : 1
 
     // art and waveform are squares inset from the notch's body by the same
     // amount on every side
@@ -276,14 +279,17 @@ Item {
     implicitWidth: 2 * root.sideWidth + root.notchWidth
     implicitHeight: Theme.collapsedHeight
 
+    // on whole pixels: scaled, a dot or the clock can be an odd number of
+    // pixels tall, and centred it would sit on a half pixel and blur
     Loader {
         id: dots
         active: !root.notchOnly
         anchors.right: capsule.left
         anchors.rightMargin: root.sideGap
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: -Theme.dotsLift
-        sourceComponent: Workspaces {}
+        y: Math.round((root.height - height) / 2) - Theme.dotsLift
+        sourceComponent: Workspaces {
+            ratio: root.sizeRatio
+        }
     }
 
     Loader {
@@ -291,9 +297,10 @@ Item {
         active: !root.notchOnly
         anchors.left: capsule.right
         anchors.leftMargin: root.sideGap
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: -Theme.clockLift
-        sourceComponent: Clock {}
+        y: Math.round((root.height - height) / 2) - Theme.clockLift
+        sourceComponent: Clock {
+            ratio: root.sizeRatio
+        }
     }
 
     // ── a running timer: its time left in a capsule whose outline empties

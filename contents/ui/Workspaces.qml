@@ -15,6 +15,13 @@ Item {
     property bool clickable: true
     property bool scrollable: true
 
+    // the bar's height over Theme.islandBaseHeight: the dots, drawn for a
+    // 34 px bar (8 px, the current one a 22 px pill, 6 px apart), grow or
+    // shrink with the bar
+    property real ratio: 1
+    readonly property int dotSize: Math.max(4, Math.round(8 * root.ratio))
+    readonly property int pillWidth: Math.round(22 * root.ratio)
+
     implicitWidth: dots.implicitWidth
     implicitHeight: dots.implicitHeight
 
@@ -61,7 +68,7 @@ Item {
     Row {
         id: dots
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 6
+        spacing: Math.round(6 * root.ratio)
 
         Repeater {
             model: desktops.desktopIds
@@ -80,8 +87,8 @@ Item {
                 // not on the island: greys got lost on a light wallpaper. the
                 // shape tells them apart instead: the current desktop is a
                 // long pill, one with windows a filled dot, an empty one a ring
-                width: focused ? 22 : 8
-                height: 8
+                width: focused ? root.pillWidth : root.dotSize
+                height: root.dotSize
                 radius: height / 2
                 anchors.verticalCenter: parent.verticalCenter
                 color: focused || occupied ? Theme.fg : Qt.alpha(Theme.fg, 0)
@@ -112,8 +119,9 @@ Item {
                 // solid under it and fading out 6 px past its edge, so the
                 // black-bordered dot stands out on a dark wallpaper. painted
                 // as a gradient, not a blur: MultiEffect and layer blur crash
-                // plasmashell. only shows while lit, when the dot is a round
-                // 8 px one, so a circle fits. brighter while pressed
+                // plasmashell. only shows while lit, when the dot is round,
+                // so a circle fits. brighter while pressed. 2.5 times the
+                // dot (20 px round an 8 px dot), so the stops below hold
                 Shape {
                     id: glow
 
@@ -121,8 +129,8 @@ Item {
 
                     z: -1
                     anchors.centerIn: parent
-                    width: 20
-                    height: 20
+                    width: root.dotSize * 2.5
+                    height: width
                     opacity: parent.lit ? (hit.pressed ? 1 : 0.8) : 0
                     visible: opacity > 0
 
@@ -181,8 +189,8 @@ Item {
                 }
 
                 // half the row spacing on each side, so neighbouring hit
-                // areas meet without overlapping, and taller than the 8 px
-                // dot so it's easy to hit
+                // areas meet without overlapping, and taller than the dot
+                // so it's easy to hit
                 MouseArea {
                     id: hit
                     anchors.fill: parent

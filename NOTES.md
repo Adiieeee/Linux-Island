@@ -404,6 +404,15 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   size after closing; falling back to the full size made a small sheet
   grow while it faded out.
 
+- **The panel island follows the bar's height.** The notch, art and
+  waveform always did (`reach`, `capsuleHeight`); the dots and the clock
+  had fixed sizes for a 34 px bar and stayed big when the bar went to
+  30 px. They now scale by `sizeRatio` (bar ÷ `Theme.islandBaseHeight`)
+  and sit on whole pixels (a 7 px dot centred on a half pixel blurs).
+  Their 1 px lift went too: on 30 px it read as too high. Text inside
+  the notch keeps its size; the title and artist peek (26.6 px with
+  Inter) is the tightest fit, so below 28 px it clips.
+
 - Text is white. Secondary text used to be grey (`fgDim` #B3B3B3, the
   media card's `mediaDim` #9A9A9A, the artist line at 85 %) and read as
   washed out; those tokens now equal `fg` and stay as names only, so the

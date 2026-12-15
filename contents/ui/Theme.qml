@@ -235,12 +235,17 @@ QtObject {
     // how far above the true centre each part of the panel island sits,
     // tuned by eye on screen. the text and notes first went up 1 px (their
     // ink had more room above than below: ♫ 16 px over 14, text 13 over 12
-    // in a 34 px notch), then everything was set part by part
-    readonly property int dotsLift: 1     // desktop dots
+    // in a 34 px notch), then everything was set part by part. the dots and
+    // the clock went back to the true centre when the bar went down to
+    // 30 px: 1 px up looked too high there
+    readonly property int dotsLift: 0     // desktop dots
     readonly property int artLift: 2      // album art
     readonly property int middleLift: 2   // date, lyrics, notes
     readonly property int waveLift: 1     // waveform
-    readonly property int clockLift: 1    // clock
+    readonly property int clockLift: 0    // clock
+    // the bar height the dots (Workspaces) and islandClock were sized for;
+    // on another bar they grow or shrink with it, like the art and waveform
+    readonly property int islandBaseHeight: 34
     // and the album art this far right of its plain inset
     readonly property int artNudge: 1
     readonly property int expandedWidth: 580

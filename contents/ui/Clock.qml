@@ -10,6 +10,10 @@ import "."
 Item {
     id: root
 
+    // the bar's height over Theme.islandBaseHeight: the clock's size follows
+    // the bar's
+    property real ratio: 1
+
     implicitWidth: molde.width
     implicitHeight: label.implicitHeight
 
@@ -36,7 +40,7 @@ Item {
         color: Theme.fg
         font.family: Theme.fontDots
         font.features: Theme.numFeatures
-        font.pixelSize: Theme.islandClock
+        font.pixelSize: Math.round(Theme.islandClock * root.ratio)
         font.weight: Font.Bold
     }
 }
