@@ -559,9 +559,12 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   (`ConnPanel.handedOff`): it's a popup above normal windows and would
   cover the dialog. nmcli waits 120 s (`--wait`, 90 by default) and
   `giveUp` 125 s, time to type it.
-- The Wi-Fi toggle is white while Wi-Fi is on, connected or not, and
-  says Connected, Not connected or Off. It used to light only once
-  connected, so Wi-Fi on but not yet on a network looked switched off.
+- The Wi-Fi toggle is white while Wi-Fi is on, connected or not. It used
+  to light only once connected, so Wi-Fi on but not yet on a network
+  looked switched off. Like other control centers it reads "Wi-Fi" over
+  the network's name (it used to be the name over "Connected"); on but on
+  no network, as macOS does it: "Not connected" with the waves greyed
+  out.
 - Testing offscreen (`qml` with `QT_QPA_PLATFORM=offscreen`) shows layout
   bugs, not the cost of a real popup resize. `console.warn` goes to the
   journal.

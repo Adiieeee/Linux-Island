@@ -14,12 +14,15 @@ Row {
     // ── red ──
     // lit (white) while Wi-Fi is on, connected or not, or a cable is in:
     // it used to light only once connected, so Wi-Fi switched on but not
-    // yet on a network looked the same as Wi-Fi off. the line under the
-    // name tells connected from not
+    // yet on a network looked the same as Wi-Fi off. as in other control
+    // centers it reads "Wi-Fi" over the network's name; on but on no
+    // network, macOS's way: "Not connected" and the waves greyed out
     readonly property bool isEthernet: Net.connected && !Net.isWifi
     // Net.connected trails a switch-off by up to a tick, wifiEnabled doesn't
     readonly property bool wifiConnected: Net.wifiEnabled && Net.connected && Net.isWifi
     readonly property bool lit: Net.wifiEnabled || root.isEthernet
+    // Wi-Fi on, not on a network and no cable
+    readonly property bool idle: Net.wifiEnabled && !root.wifiConnected && !root.isEthernet
 
     // ethernet si hay cable, wifi si no
     Rectangle {
@@ -67,8 +70,21 @@ Row {
 
             Text {
                 anchors.centerIn: parent
-                text: !root.lit ? "wifi_off" : root.isEthernet && !root.wifiConnected ? "lan" : "wifi"
-                color: root.lit ? Theme.inverted : Theme.fgDim
+                text: {
+                    if (!root.lit)
+                        return "wifi_off";
+                    if (root.isEthernet)
+                        return "lan";
+                    return "wifi";
+                }
+                // greyed out (a state, so grey) while on no network
+                color: root.idle ? Theme.mezcla(Theme.inverted, Theme.invertedFg, 0.55) : root.lit ? Theme.inverted : Theme.fgDim
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theme.durMedium
+                    }
+                }
                 font.family: Theme.fontIcons
                 font.pixelSize: 18
             }
@@ -84,13 +100,7 @@ Row {
 
             Text {
                 width: parent.width
-                text: {
-                    if (root.wifiConnected)
-                        return Net.connectionName || "Wi-Fi";
-                    if (root.isEthernet)
-                        return "Ethernet";
-                    return "Wi-Fi";
-                }
+                text: root.isEthernet ? "Ethernet" : "Wi-Fi"
                 color: root.lit ? Theme.invertedFg : Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.labelSize
@@ -101,7 +111,9 @@ Row {
             Text {
                 width: parent.width
                 text: {
-                    if (root.wifiConnected || root.isEthernet)
+                    if (root.wifiConnected)
+                        return Net.connectionName || Cfg.t("CONECTADO");
+                    if (root.isEthernet)
                         return Cfg.t("CONECTADO");
                     if (Net.wifiEnabled)
                         return Cfg.t("NO CONECTADO");
