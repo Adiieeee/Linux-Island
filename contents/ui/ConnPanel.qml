@@ -415,7 +415,9 @@ Item {
                             visible: !cr.isBusy
                             text: {
                                 if (popup.mode === "wifi")
-                                    return cr.isConnected ? (Net.noInternet ? "android_wifi_4_bar_alert" : "wifi") : (cr.item?.secure ?? false) ? "lock" : "wifi_find";
+                                    // the waves, with "!" for no internet, or with
+                                    // a lock for a protected network
+                                    return cr.isConnected ? (Net.noInternet ? "android_wifi_4_bar_alert" : "wifi") : (cr.item?.secure ?? false) ? "android_wifi_4_bar_lock" : "wifi";
                                 const n = (cr.item?.name ?? "").toLowerCase();
                                 if (n.includes("head") || n.includes("buds") || n.includes("audio"))
                                     return "headphones";
