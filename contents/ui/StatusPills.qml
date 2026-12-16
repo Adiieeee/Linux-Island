@@ -16,7 +16,9 @@ Row {
     // it used to light only once connected, so Wi-Fi switched on but not
     // yet on a network looked the same as Wi-Fi off. as in other control
     // centers it reads "Wi-Fi" over the network's name; on but on no
-    // network, macOS's way: "Not connected" and the waves greyed out
+    // network, macOS's way: "Not connected" and the waves greyed out.
+    // a network without internet gets the waves with "!", and the Wi-Fi
+    // panel spells it out
     readonly property bool isEthernet: Net.connected && !Net.isWifi
     // Net.connected trails a switch-off by up to a tick, wifiEnabled doesn't
     readonly property bool wifiConnected: Net.wifiEnabled && Net.connected && Net.isWifi
@@ -75,7 +77,7 @@ Row {
                         return "wifi_off";
                     if (root.isEthernet)
                         return "lan";
-                    return "wifi";
+                    return root.wifiConnected && Net.noInternet ? "android_wifi_4_bar_alert" : "wifi";
                 }
                 // greyed out (a state, so grey) while on no network
                 color: root.idle ? Theme.mezcla(Theme.inverted, Theme.invertedFg, 0.55) : root.lit ? Theme.inverted : Theme.fgDim

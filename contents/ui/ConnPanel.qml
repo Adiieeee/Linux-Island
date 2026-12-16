@@ -400,7 +400,7 @@ Item {
                             visible: !cr.isBusy
                             text: {
                                 if (popup.mode === "wifi")
-                                    return cr.isConnected ? "wifi" : (cr.item?.secure ?? false) ? "lock" : "wifi_find";
+                                    return cr.isConnected ? (Net.noInternet ? "android_wifi_4_bar_alert" : "wifi") : (cr.item?.secure ?? false) ? "lock" : "wifi_find";
                                 const n = (cr.item?.name ?? "").toLowerCase();
                                 if (n.includes("head") || n.includes("buds") || n.includes("audio"))
                                     return "headphones";
@@ -489,7 +489,7 @@ Item {
                                 if (cr.didFail)
                                     return Cfg.t("No se pudo conectar");
                                 if (cr.isConnected)
-                                    return Cfg.t("Conectado");
+                                    return popup.mode === "wifi" && Net.noInternet ? Cfg.t("Conectado sin internet") : Cfg.t("Conectado");
                                 if (cr.isKnown)
                                     return Cfg.t("Guardado");
                                 return Cfg.t("Disponible");

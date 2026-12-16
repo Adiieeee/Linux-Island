@@ -565,6 +565,15 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   the network's name (it used to be the name over "Connected"); on but on
   no network, as macOS does it: "Not connected" with the waves greyed
   out.
+- **No internet** is NetworkManager's word, not ours: `nmcli networking
+  connectivity` (in `Net.baseCmd`) gives the result of its own
+  connectivity check (`/usr/lib/NetworkManager/conf.d/20-connectivity.conf`
+  on Arch), cached, so nothing is pinged on our tick. `limited`, `portal`
+  and `none` while connected set `Net.noInternet`: the toggle's and the
+  panel row's icon get the waves with "!" (`android_wifi_4_bar_alert`,
+  the same waves as `wifi`), and the panel row says "Connected without
+  internet". `unknown` (the check turned off) counts as online. It lags
+  by up to NetworkManager's check interval (5 min) plus our 8 s.
 - Testing offscreen (`qml` with `QT_QPA_PLATFORM=offscreen`) shows layout
   bugs, not the cost of a real popup resize. `console.warn` goes to the
   journal.

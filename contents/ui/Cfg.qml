@@ -99,6 +99,7 @@ QtObject {
             "MOSTRAR TODOS": ["Mostrar todos", "Show all devices"],
             "OCULTAR SIN NOMBRE": ["Ocultar los sin nombre", "Hide unnamed devices"],
             "Conectado": ["Conectado", "Connected"],
+            "Conectado sin internet": ["Conectado sin internet", "Connected without internet"],
             "Guardado": ["Guardado", "Saved"],
             "Disponible": ["Disponible", "Available"],
             "Conectando…": ["Conectando…", "Connecting…"],

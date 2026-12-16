@@ -14,6 +14,14 @@ QtObject {
     property bool isWifi: false
     property string connectionName: ""
     property int signal_: 0
+    // NetworkManager's own verdict on the internet (its connectivity check,
+    // which pings a URL every few minutes): full, limited, portal, none or
+    // unknown. read as NetworkManager last saw it: nothing is pinged here
+    property string connectivity: "unknown"
+    // on a network but not on the internet: limited (no route out), portal
+    // (a hotel or airport login page) or none. unknown, with the check off
+    // in NetworkManager's config, counts as online, so nothing is flagged
+    readonly property bool noInternet: root.connected && ["limited", "portal", "none"].includes(root.connectivity)
 
     property var savedNets: []
     property var nearbyNets: []
@@ -46,7 +54,7 @@ QtObject {
     // cmd en curso en runner, para ignorar respuestas de intentos ya cortados
     property string activeCmd: ""
 
-    readonly property string baseCmd: 'nmcli -t -f TYPE,STATE,CONNECTION device; echo ---; nmcli radio wifi; echo ---; bluetoothctl show | grep Powered; echo ---; bluetoothctl devices Connected'
+    readonly property string baseCmd: 'nmcli -t -f TYPE,STATE,CONNECTION device; echo ---; nmcli radio wifi; echo ---; bluetoothctl show | grep Powered; echo ---; bluetoothctl devices Connected; echo ---; nmcli networking connectivity'
 
     readonly property string netListCmd: 'nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list; echo ---; nmcli -t -f NAME,TYPE connection show'
 
@@ -91,6 +99,7 @@ QtObject {
         root.wifiEnabled = parts[1].trim() === "enabled";
         root.btEnabled = /Powered:\s*yes/.test(parts[2]);
         root.btConnected = root.btEnabled && parts.length > 3 ? root.parseDevices(parts[3]) : [];
+        root.connectivity = parts.length > 4 ? (parts[4].trim() || "unknown") : "unknown";
     }
 
     function readNetList(text) {
