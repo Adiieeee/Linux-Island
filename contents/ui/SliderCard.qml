@@ -133,12 +133,13 @@ Rectangle {
         return !port || port.availability !== PA.Port.Unavailable;
     }
 
+    // the value as the hardware meters' (Meters): 14 px bold
     TextMetrics {
         id: valueMetrics
         font.family: Theme.fontDots
         font.features: Theme.numFeatures
-        font.pixelSize: Theme.bodySmall
-        font.weight: Font.Medium
+        font.pixelSize: Theme.titleSmall
+        font.weight: Font.Bold
         text: "150%"
     }
 
@@ -280,8 +281,8 @@ Rectangle {
             color: row.valueColor
             font.family: Theme.fontDots
             font.features: Theme.numFeatures
-            font.pixelSize: Theme.bodySmall
-            font.weight: Font.Medium
+            font.pixelSize: valueMetrics.font.pixelSize
+            font.weight: valueMetrics.font.weight
         }
 
         Item {
