@@ -44,22 +44,22 @@ Item {
     // ── las tres listas ──
     readonly property var connectedList: mode === "wifi" ? Net.nearbyNets.filter(n => n.connected) : Net.btKnown.filter(d => d.connected)
 
-    readonly property var known: {
-        if (mode === "wifi") {
-            const puestas = {};
-            for (const n of popup.connectedList)
-                puestas[n.name] = true;
-            return Net.savedNets.filter(n => !puestas[n.name]);
-        }
-        return Net.btKnown.filter(d => !d.connected);
-    }
+    // Wi-Fi lists only networks in range, as KDE's applet does: a saved
+    // network shows among the nearby ones, first and marked Saved, and
+    // only while it's in range. a "Saved networks" section listed every
+    // network ever joined, most of them nowhere near
+    readonly property var known: mode === "wifi" ? [] : Net.btKnown.filter(d => !d.connected)
 
     readonly property var nearby: {
         if (mode === "wifi") {
             const guardadas = {};
             for (const n of Net.savedNets)
                 guardadas[n.name] = true;
-            return Net.nearbyNets.filter(n => !n.connected && !guardadas[n.name]);
+            const cerca = Net.nearbyNets.filter(n => !n.connected).map(n => Object.assign({}, n, {
+                        saved: !!guardadas[n.name]
+                    }));
+            // saved ones first, each group in nmcli's order (strongest first)
+            return cerca.filter(n => n.saved).concat(cerca.filter(n => !n.saved));
         }
         const named = Net.btNearby.filter(d => d.named);
         return popup.showAll ? named.concat(Net.btNearby.filter(d => !d.named)) : named;
@@ -739,10 +739,13 @@ Item {
                                 Repeater {
                                     model: popup.nearby
 
+                                    // a saved Wi-Fi network in range is known:
+                                    // it connects with its saved profile and
+                                    // can be forgotten
                                     ConnRow {
                                         required property var modelData
                                         item: modelData
-                                        isKnown: false
+                                        isKnown: modelData.saved ?? false
                                     }
                                 }
 
