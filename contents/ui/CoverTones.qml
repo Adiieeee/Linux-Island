@@ -17,11 +17,18 @@ Item {
     property string url: ""
     readonly property bool ready: img.status === Image.Ready
 
-    readonly property var tones: {
+    // the last cover's colours, kept while the next one loads and is
+    // worked out: in between, ImageColors gives an empty palette and its
+    // fallback dominant (Breeze blue, #2980b9), which flashed on the card
+    // (dull grey-blue under its veil) for the second a new cover took to
+    // download. empty until the first cover is read
+    property var tones: []
+
+    function take(): void {
         const p = paleta.palette;
-        if (!p || p.length === 0)
-            return [paleta.dominant, paleta.dominant, paleta.dominant];
-        return [p[0].color, p[Math.min(1, p.length - 1)].color, p[Math.min(2, p.length - 1)].color];
+        if (img.status !== Image.Ready || !p || p.length === 0)
+            return;
+        root.tones = [p[0].color, p[Math.min(1, p.length - 1)].color, p[Math.min(2, p.length - 1)].color];
     }
 
     Image {
@@ -43,6 +50,7 @@ Item {
     Kirigami.ImageColors {
         id: paleta
         source: img.status === Image.Ready ? img : null
+        onPaletteChanged: root.take()
     }
 
     function refresh() {

@@ -196,6 +196,11 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   a while. Both `CoverTones` (the card's, published as `Media.cardTones`,
   and the notch tint's) live in `CompactPill`, in the panel's window,
   which is always up.
+- **The last colours stay until the next cover's are ready.** While a new
+  cover downloads, `ImageColors` has an empty palette and its fallback
+  dominant, Breeze blue #2980b9: computed straight from it, the card
+  flashed a dull grey-blue for that second. `CoverTones.tones` is now set
+  only from a non-empty palette of a loaded image (`take()`).
 - Animations keep running in a hidden window (~144 updates a second), so
   the blobs use `paused` while the popup is hidden. Not `running: false`,
   which restarts them, and `paused` is ignored on a stopped animation.
