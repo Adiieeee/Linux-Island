@@ -107,16 +107,29 @@ QtObject {
         if (parts.length < 2)
             return;
 
-        const seen = {};
+        // one row per network name. a network can have many access points
+        // (a mesh, an office, 2.4 and 5 GHz), each one its own line,
+        // strongest first, and the one in use is often not the first: the
+        // network is connected if any of its lines is in use, with that
+        // one's signal. keeping only the first line showed a network with
+        // 15 access points as not connected (marked Saved, under nearby)
+        const at = {};
         const near = [];
         for (const line of parts[0].split("\n")) {
             const p = line.split(":");
-            if (p.length < 4 || !p[1] || seen[p[1]])
+            if (p.length < 4 || !p[1])
                 continue;
-            seen[p[1]] = true;
             const inUse = p[0].trim() === "*";
             if (inUse)
                 root.signal_ = Number(p[2]) || 0;
+            if (at[p[1]] !== undefined) {
+                if (inUse) {
+                    near[at[p[1]]].connected = true;
+                    near[at[p[1]]].signal = Number(p[2]) || 0;
+                }
+                continue;
+            }
+            at[p[1]] = near.length;
             near.push({
                 name: p[1],
                 signal: Number(p[2]) || 0,
