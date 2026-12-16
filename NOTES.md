@@ -567,7 +567,10 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   scrolls: ExpandedPanel passes the sheet's room as `maxHeight`, and
   `listMax` is that less the rest of the column (named items, not
   `col.implicitHeight`, which would loop through the list's own height).
-  A fixed 250 px showed about four cards.
+  A fixed 250 px showed about four cards. The notifications panel does the
+  same (it stopped at 300 px), and both end 4 px under their last card:
+  with the sheet's margin that matches the space over the title. Both had
+  44, an empty band under a short list.
 - **A new Wi-Fi network's password is KDE's to ask.** The panel had its
   own password field and passed it to `nmcli device wifi connect … password`,
   and KDE's Wi-Fi dialog often came up as well: asked twice, and the

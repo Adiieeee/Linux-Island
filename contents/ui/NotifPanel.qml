@@ -22,11 +22,28 @@ Item {
         popup.appRequested(item.entry ?? "", item.appName ?? "", invoked);
     }
 
-    implicitHeight: col.implicitHeight + 44
+    // as tall as what it holds: with the sheet's 14 px margin this leaves
+    // about as much space under the last card as over the title. it was
+    // 44, an empty band under a short list (the Wi-Fi panel had the same)
+    implicitHeight: col.implicitHeight + 4
 
     readonly property int count: Notifs.count
-    // the list scrolls past this height
-    readonly property int listMax: 300
+
+    // the tallest the panel may be: the sheet's room in the control center,
+    // set by ExpandedPanel. 0 = unknown, and the list stops at 300
+    property real maxHeight: 0
+
+    // the list grows with the notifications until the sheet fills the
+    // control center, then scrolls. a fixed 300 showed three or four
+    // cards with the control center's room unused
+    readonly property real listMax: {
+        if (popup.maxHeight <= 0)
+            return 300;
+        // the rest of the column: title bar, mute and clear, the count,
+        // the spacing between them, and implicitHeight's 4
+        const rest = titleBar.height + actions.height + countText.height + 3 * col.spacing + 4;
+        return Math.max(300, popup.maxHeight - rest);
+    }
 
     // ── an open folder's tree ──
     // a line runs down from under the folder's icon (its centre is lineX
@@ -280,6 +297,7 @@ Item {
 
         // ── barra de título ──
         Item {
+            id: titleBar
             width: parent.width
             height: 26
 
@@ -328,6 +346,7 @@ Item {
 
         // ── silencio + vaciar ──
         Row {
+            id: actions
             width: parent.width
             spacing: 8
 
@@ -425,6 +444,7 @@ Item {
         }
 
         Text {
+            id: countText
             text: popup.count + " " + Cfg.t("EN LA BANDEJA")
             color: Theme.fg
             font.family: Theme.font

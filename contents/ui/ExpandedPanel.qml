@@ -627,6 +627,8 @@ Item {
                     Component {
                         id: notifComp
                         NotifPanel {
+                            // the sheet's full height less its 14 px margins
+                            maxHeight: overlayArea.height - 28
                             onClosed: root.closeOverlay()
                             onAppRequested: (entry, name, invoked) => root.appRequested(entry, name, invoked)
                         }
