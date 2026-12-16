@@ -473,11 +473,12 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   had fixed sizes for a 34 px bar and stayed big when the bar went to
   30 px. They now scale by `sizeRatio` (bar ÷ `Theme.islandBaseHeight`)
   and sit on whole pixels (a 7 px dot centred on a half pixel blurs).
-  Their 1 px lift went too: on 30 px it read as too high. Of the text
-  inside the notch only the title and artist peek scales too (12/10 px
-  at 34): unscaled it was 26.6 px tall with Inter, 2 px of air above and
-  below on a 30 px bar, too tight; at 11/9 px it has 3-4. The rest keeps
-  its size.
+  Their 1 px lift went too: on 30 px it read as too high. The text
+  inside the notch keeps its size. The track peek was two lines, title
+  over artist (12/10 px, 26.6 px tall with Inter): on a 30 px bar that
+  left 2 px of air above and below, and even scaled to 11/9 it looked
+  cramped. It is now one line, "Title - Artist", in the lyric line's
+  font (`labelMedium`, Medium).
 
 - Text is white. Secondary text used to be grey (`fgDim` #B3B3B3, the
   media card's `mediaDim` #9A9A9A, the artist line at 85 %) and read as
