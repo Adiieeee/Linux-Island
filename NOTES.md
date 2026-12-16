@@ -151,6 +151,13 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
 - **Previous / next** are disabled until the player reports the new track
   (0.4–1.5 s; YouTube via Plasma Integration takes ~0.9 s), and greyed out
   when `canGoPrevious`/`canGoNext` is false (YouTube outside a playlist).
+  Except a previous that restarts the song (Spotify, past its first
+  seconds): the title stays, so the buttons stayed grey the full 1.5 s and
+  the second press, the one that goes back a song, was lost. Spotify sends
+  no signal for the restart (no `Seeked`, no `PropertiesChanged`; Position
+  reads 0 ~55 ms later), so during a skip back the card asks for the
+  position every 100 ms (`restartPoll`) and ends the skip once it jumped
+  back on the same track.
 - **Raise.** On Wayland a browser can't bring its own window forward, so
   after MPRIS `Raise` the card activates the player's window through
   `TaskManager.TasksModel.requestActivate`.

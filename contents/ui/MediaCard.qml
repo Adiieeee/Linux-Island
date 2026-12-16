@@ -65,6 +65,16 @@ Item {
     property bool skipping: false
     property string skipFrom: ""
     property real skipLength: 0
+    // previous past a song's first seconds restarts it instead (Spotify),
+    // and the title stays: the buttons stayed grey for all of skipMax, and
+    // the second press, the one that goes back a song, was lost. Spotify
+    // reports the restart by no signal at all (measured: no Seeked, no
+    // PropertiesChanged; Position reads 0 after ~55 ms), so during a skip
+    // back the position is asked for every restartPoll ms, and a jump back
+    // on the same track ends the skip at once, skipMin or not
+    readonly property int restartPoll: 100
+    property bool skipBack: false
+    property real skipFromPos: 0
     // the new track is in: another title, and its length if the player
     // gives one (a browser sends the title first, the length once loaded)
     readonly property bool skipLanded: root.skipping && (root.player?.track ?? "") !== root.skipFrom && (root.length <= 0 || root.length !== root.skipLength)
@@ -75,6 +85,8 @@ Item {
             return;
         root.skipFrom = p.track ?? "";
         root.skipLength = root.length;
+        root.skipBack = direction < 0;
+        root.skipFromPos = root.playhead();
         root.skipping = true;
         skipMinTimer.restart();
         skipMaxTimer.restart();
@@ -114,6 +126,12 @@ Item {
         id: skipMaxTimer
         interval: root.skipMax
         onTriggered: root.endSkip()
+    }
+    Timer {
+        interval: root.restartPoll
+        running: root.skipping && root.skipBack
+        repeat: true
+        onTriggered: root.player?.updatePosition()
     }
 
     // shuffle and repeat, as the player reports them. Unknown = the player
@@ -239,6 +257,8 @@ Item {
         function onPositionChanged() {
             root.rebase(root.reported());
             root.correct();
+            if (root.skipping && root.skipBack && (root.player?.track ?? "") === root.skipFrom && root.reported() < root.skipFromPos - 1)
+                root.endSkip();
         }
         // a new track: from its own start, not the last one's position
         function onTrackChanged() {
