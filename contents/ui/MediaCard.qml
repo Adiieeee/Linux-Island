@@ -371,48 +371,38 @@ Item {
                 property real hastaX: 0
                 property real desdeY: 0
                 property real hastaY: 0
+                // where each swing is, 0 → 1 over one there-and-back
+                property real faseX: 0
+                property real faseY: 0
 
                 // más ancha que la tarjeta, así se ven como una sola masa y no tres manchas
                 width: card.width * 1.4
                 height: width
-                // start where the path starts. at the default 0,0 the blob's
-                // centre sat far below the card, and the card stayed dark and
-                // grey for the 10-20 s its first swing took, every time the
-                // popup was created
-                x: mancha.desdeX - mancha.width / 2
-                y: mancha.desdeY - mancha.height / 2
-
                 // cada mancha va y viene sola, tiempos distintos para que no se repita
-                // los valores son el centro de la mancha, no la esquina (si no, queda siempre afuera)
-                SequentialAnimation on x {
+                // the centre swings from desde to hasta and back, eased as
+                // InOutSine both ways: (1 - cos 2πt) / 2. bound to a phase,
+                // not animated on x and y: an animation on x took its start
+                // from a stale x, and every blob jumped to the card's top
+                // left corner the moment it began, then took its 10-20 s
+                // swing to come back, the card grey on the right meanwhile
+                x: mancha.desdeX + (mancha.hastaX - mancha.desdeX) * (1 - Math.cos(2 * Math.PI * mancha.faseX)) / 2 - mancha.width / 2
+                y: mancha.desdeY + (mancha.hastaY - mancha.desdeY) * (1 - Math.cos(2 * Math.PI * mancha.faseY)) / 2 - mancha.height / 2
+
+                NumberAnimation on faseX {
+                    from: 0
+                    to: 1
+                    duration: mancha.periodo * 2
+                    loops: Animation.Infinite
                     running: true
                     paused: !liquido.visible || !liquido.shown || root.still
-                    loops: Animation.Infinite
-                    NumberAnimation {
-                        to: mancha.hastaX - mancha.width / 2
-                        duration: mancha.periodo
-                        easing.type: Easing.InOutSine
-                    }
-                    NumberAnimation {
-                        to: mancha.desdeX - mancha.width / 2
-                        duration: mancha.periodo
-                        easing.type: Easing.InOutSine
-                    }
                 }
-                SequentialAnimation on y {
+                NumberAnimation on faseY {
+                    from: 0
+                    to: 1
+                    duration: mancha.periodo * 2.8
+                    loops: Animation.Infinite
                     running: true
                     paused: !liquido.visible || !liquido.shown || root.still
-                    loops: Animation.Infinite
-                    NumberAnimation {
-                        to: mancha.hastaY - mancha.height / 2
-                        duration: mancha.periodo * 1.4
-                        easing.type: Easing.InOutSine
-                    }
-                    NumberAnimation {
-                        to: mancha.desdeY - mancha.height / 2
-                        duration: mancha.periodo * 1.4
-                        easing.type: Easing.InOutSine
-                    }
                 }
             }
 

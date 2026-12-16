@@ -173,9 +173,16 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   squares on the glass (experiment-ui2). Blur (`MultiEffect`,
   `layer.enabled`) crashes plasmashell, and stacked circles showed rings.
   Opacity curve `1 - e^(-1.15·(1-t²))`. Blobs are 1.4× the card's width,
-  move by their centre (invisible `Mancha` items carry it) and start on
-  their path. Type the `Blob`'s `mancha` as `Item`: as the inline
-  component `Mancha` the assignment fails at run time.
+  move by their centre (invisible `Mancha` items carry it). Type the
+  `Blob`'s `mancha` as `Item`: as the inline component `Mancha` the
+  assignment fails at run time.
+- **The blobs swing by a phase, not by an animation on x/y.** Each
+  `Mancha`'s x and y are bound to `faseX`/`faseY` (0 → 1, looping) as
+  `(1 - cos 2πt) / 2` between `desde` and `hasta`, the same InOutSine
+  there and back. `SequentialAnimation on x` took its start from a stale
+  x: the moment the popup first showed, every blob jumped to the card's
+  top left corner and took its 10–20 s swing to come back (logged
+  offscreen), so a new song's card was grey on the right for that long.
 - Colours come from `ImageColors.palette` (real colours by area), not
   `highlight` or `average`, worked out by `CoverTones`. `ImageColors`
   needs the loaded `Image`, not a URL, and a cover already in Qt's cache
