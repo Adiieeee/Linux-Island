@@ -330,6 +330,8 @@ Item {
     // CoverTones): read here, in the hidden popup, they stayed grey until it
     // was opened. grey until the first ones arrive
     readonly property var tonos: Media.cardTones.length === 3 ? Media.cardTones : ["#808080", "#808080", "#808080"]
+    // how strong the cover's main colour is under the blobs (fondo.wash)
+    readonly property real washAlpha: 0.4
 
     Item {
         id: card
@@ -455,6 +457,13 @@ Item {
                 required property color tone
                 readonly property real a: liquido.visible ? 1 : 0
 
+                // a new cover's colours fade in, not cut in
+                Behavior on tone {
+                    ColorAnimation {
+                        duration: Theme.durLong
+                    }
+                }
+
                 strokeWidth: -1
                 fillGradient: RadialGradient {
                     centerX: liquido.x + blob.mancha.x + blob.mancha.width / 2
@@ -497,6 +506,24 @@ Item {
             // the card itself: macOS's grey on the glass
             ShapePath {
                 fillColor: Theme.fillAlt
+                strokeWidth: -1
+
+                PathSvg {
+                    path: fondo.outline
+                }
+            }
+
+            // the cover's main colour over the whole card, under the blobs.
+            // the blobs alone left the card grey wherever none was, as they
+            // drift, so it was never all in the cover's colours
+            property color wash: root.tonos[0]
+            Behavior on wash {
+                ColorAnimation {
+                    duration: Theme.durLong
+                }
+            }
+            ShapePath {
+                fillColor: Qt.alpha(fondo.wash, liquido.visible ? root.washAlpha : 0)
                 strokeWidth: -1
 
                 PathSvg {

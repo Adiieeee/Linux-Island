@@ -183,6 +183,10 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   x: the moment the popup first showed, every blob jumped to the card's
   top left corner and took its 10–20 s swing to come back (logged
   offscreen), so a new song's card was grey on the right for that long.
+- **The whole card is in the cover's colours.** Under the blobs, the
+  cover's main colour (`tonos[0]`) washes the whole card at
+  `washAlpha`; the blobs alone left grey wherever none was as they drift.
+  Tones change with a `durLong` fade.
 - Colours come from `ImageColors.palette` (real colours by area), not
   `highlight` or `average`, worked out by `CoverTones`. `ImageColors`
   needs the loaded `Image`, not a URL, and a cover already in Qt's cache
