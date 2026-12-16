@@ -41,9 +41,10 @@ Item {
     // playing or paused, not stopped
     readonly property bool media: Cfg.showMini && player !== null && playback !== Mpris.PlaybackStatus.Stopped
     readonly property string artUrl: player?.artUrl ?? ""
-    // a video in the browser (YouTube): the date where a music player shows ♪
-    // or ♫, since a video without lyrics isn't "a song without lyrics"
-    readonly property bool browser: Media.isBrowser(root.player)
+    // a video in the browser (YouTube): a play tile where a music player
+    // shows ♪ or ♫, since a video without lyrics isn't "a song without
+    // lyrics". not Google Drive's audio player, a browser playing a song
+    readonly property bool video: Media.isBrowser(root.player) && !Media.isDrive(root.player)
     // a player with no title isn't playing a song either: a WhatsApp voice
     // note (ZapZap announces itself as a player, with an empty title). the
     // date stays, between the art and the waveform
@@ -83,9 +84,10 @@ Item {
     // (intro, outro, a break of 4 s or more): one eighth note (♪). "nolyrics":
     // a song without lyrics, or with no title to look up: two beamed eighth
     // notes (♫). "blank": still looking the lyrics up (usually hidden by the
-    // peek). the notes follow the Windhawk island this is modelled on. a
-    // browser (YouTube) or a player with no title (a voice note) shows the
-    // date instead of ♪, ♫ or the blank.
+    // peek). the notes follow the Windhawk island this is modelled on.
+    // "video": a browser video (YouTube) when no line is sung, a play tile
+    // in place of ♪, ♫ or the blank. a player with no title (a voice note)
+    // shows the date.
     // pausing changes nothing here: the playhead stops, so Lyrics.wide and
     // the line on show stay as they are, and the waveform resting dim says
     // it's paused
@@ -100,8 +102,8 @@ Item {
             return "peek";
         if (Lyrics.status === "found" && Lyrics.wide)
             return "lyric";
-        if (root.browser)
-            return "date";
+        if (root.video)
+            return "video";
         if (Lyrics.status === "found")
             return "gap";
         if (Lyrics.status === "loading")
@@ -488,6 +490,15 @@ Item {
                 NoteGlyph {
                     anchors.centerIn: parent
                     kind: "beamed"
+                }
+            }
+
+            Layer {
+                on: root.mode === "video"
+
+                NoteGlyph {
+                    anchors.centerIn: parent
+                    kind: "video"
                 }
             }
 

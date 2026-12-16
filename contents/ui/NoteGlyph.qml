@@ -7,6 +7,8 @@ import "."
 // a music note drawn as a vector, for the panel island's middle:
 // - "eighth": one eighth note (♪), an instrumental break in a song with lyrics
 // - "beamed": two eighth notes joined by one beam (♫), a song without lyrics
+// - "video": a play tile, a rounded rectangle with the play triangle cut
+//   out (a browser video: YouTube and the like), in white like the notes
 // drawn rather than typed: Material Symbols only has music_note, and how ♪
 // and ♫ look as text depends on the system font (the Windhawk island this
 // follows draws its ♫ for the same reason: Segoe UI gives it a double beam,
@@ -22,7 +24,7 @@ Shape {
     property color color: Theme.fg
 
     implicitHeight: shp.size
-    implicitWidth: Math.ceil(shp.size * (shp.kind === "beamed" ? 1.03 : 0.83))
+    implicitWidth: Math.ceil(shp.size * (shp.kind === "beamed" ? 1.03 : shp.kind === "video" ? 1.42 : 0.83))
 
     preferredRendererType: Shape.CurveRenderer
 
@@ -42,6 +44,13 @@ Shape {
 
     readonly property string glyph: {
         const h = shp.size;
+        if (shp.kind === "video") {
+            // the tile clockwise, the triangle the other way round, so the
+            // winding rule leaves the triangle empty
+            const w = 1.42 * h, r = 0.3 * h;
+            const cx = w / 2 + 0.04 * h, cy = h / 2, a = 0.21 * h;
+            return `M ${r} 0 L ${w - r} 0 Q ${w} 0 ${w} ${r} L ${w} ${h - r} Q ${w} ${h} ${w - r} ${h} L ${r} ${h} Q 0 ${h} 0 ${h - r} L 0 ${r} Q 0 0 ${r} 0 Z ` + `M ${cx - a} ${cy - 1.15 * a} L ${cx - a} ${cy + 1.15 * a} L ${cx + 1.25 * a} ${cy} Z`;
+        }
         // the stem rises from the head's right edge
         const stem = 0.085 * h, attach = 0.225 * h;
         if (shp.kind === "beamed") {

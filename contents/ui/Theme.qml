@@ -272,8 +272,8 @@ QtObject {
     readonly property int notchCorner: 14
     readonly property int notchEar: 7
     // a music note in the notch's middle (NoteGlyph: ♪ in a song's
-    // instrumental break, ♫ for a song without lyrics): its height, and the
-    // middle's width while it shows
+    // instrumental break, ♫ for a song without lyrics, a play tile for a
+    // browser video): its height, and the middle's width while it shows
     readonly property int noteSize: 9
     readonly property int noteWidth: 20
     // how far above the true centre each part of the panel island sits,

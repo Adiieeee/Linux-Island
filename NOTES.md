@@ -147,7 +147,13 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
 - **ZapZap** (WhatsApp) registers an MPRIS player (`chromium.instance…`,
   identity "ZapZap", no desktop entry) whose title stays empty: a voice
   note made the notch show ♫ in place of the date. A player with no title
-  (`CompactPill.untitled`) keeps the date, as a browser does.
+  (`CompactPill.untitled`) keeps the date.
+- **A browser video shows a play tile** (`NoteGlyph` kind `"video"`, a
+  rounded rectangle with the triangle cut out, white like the notes)
+  wherever a song would show ♪, ♫ or nothing: a video without lyrics isn't
+  "a song without lyrics". It showed the short date until 2026-12; the
+  user didn't like a date there. Drive's audio player is a browser too but
+  plays a song, so it gets ♫.
 - **Previous / next** are disabled until the player reports the new track
   (0.4–1.5 s; YouTube via Plasma Integration takes ~0.9 s), and greyed out
   when `canGoPrevious`/`canGoNext` is false (YouTube outside a playlist).
@@ -242,7 +248,10 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
 - A line shows 0.3 s early, gaps of 4 s or more show ♪, a line counts as
   over 10 s after it starts (6 s for the last). Long lines slide once
   (`MarqueeText`). The notes are vector paths (`NoteGlyph`) because ♪ and ♫
-  look different in every font.
+  look different in every font. Its play tile is wound against the
+  rectangle, so the winding rule leaves the triangle empty. At 9 px only a
+  solid tile read clearly; outlined ones (Material's `smart_display`)
+  went thin and blurry.
 
 ## Waveform
 
