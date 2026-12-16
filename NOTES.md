@@ -570,7 +570,11 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   A fixed 250 px showed about four cards. The notifications panel does the
   same (it stopped at 300 px), and both end 4 px under their last card:
   with the sheet's margin that matches the space over the title. Both had
-  44, an empty band under a short list.
+  44, an empty band under a short list. The calendar too: it has no list,
+  so its week rows (`filaAlto`) take the room, 36 to 46 px; at a fixed 30
+  under columns about 64 px wide the month looked squashed. The months
+  view divides the same height in three, so switching views keeps the
+  sheet's height.
 - **A new Wi-Fi network's password is KDE's to ask.** The panel had its
   own password field and passed it to `nmcli device wifi connect … password`,
   and KDE's Wi-Fi dialog often came up as well: asked twice, and the

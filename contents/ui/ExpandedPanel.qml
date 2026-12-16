@@ -637,6 +637,8 @@ Item {
                     Component {
                         id: calComp
                         CalendarPanel {
+                            // the sheet's full height less its 14 px margins
+                            maxHeight: overlayArea.height - 28
                             onClosed: root.closeOverlay()
                         }
                     }

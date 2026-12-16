@@ -8,7 +8,26 @@ Item {
 
     signal closed
 
-    implicitHeight: col.implicitHeight + 44
+    // as tall as what it holds: with the sheet's 14 px margin this leaves
+    // about as much space under the footer as over the title. it was 44,
+    // an empty band (the Wi-Fi and notifications panels had the same)
+    implicitHeight: col.implicitHeight + 4
+
+    // the tallest the panel may be: the sheet's room in the control center,
+    // set by ExpandedPanel. 0 = unknown
+    property real maxHeight: 0
+
+    // a week's row: as tall as the room allows, 36 to 46 px. at a fixed 30
+    // under columns about 64 px wide the month looked squashed
+    readonly property real filaAlto: {
+        if (popup.maxHeight <= 0)
+            return 40;
+        // the rest of the column: title bar, month bar, footer, the
+        // weekday initials with their gap, the spacing between them, and
+        // implicitHeight's 4
+        const resto = titleBar.height + mesBar.height + pie.height + 22 + vistaDias.spacing + 3 * col.spacing + 4;
+        return Math.max(36, Math.min(46, Math.floor((popup.maxHeight - resto) / 6)));
+    }
 
     // ── fechas ──
     // reviso hoy cada minuto, así no se pega en el día de ayer si queda toda la noche abierto
@@ -106,6 +125,7 @@ Item {
 
         // ── barra de título ──
         Item {
+            id: titleBar
             width: parent.width
             height: 26
 
@@ -227,6 +247,7 @@ Item {
         }
 
         Item {
+            id: mesBar
             width: parent.width
             height: 34
 
@@ -290,9 +311,10 @@ Item {
         }
 
         // ── vista de los días ──
+        // the weekday initials and six weeks; the months view fits the same
         Item {
             width: parent.width
-            height: 214
+            height: 22 + vistaDias.spacing + 6 * popup.filaAlto
             clip: true
 
             // las dos vistas se cruzan, días sube mientras entran los meses
@@ -360,15 +382,15 @@ Item {
                             required property int index
 
                             width: vistaDias.width / 7
-                            height: 30
+                            height: popup.filaAlto
 
                             readonly property bool esHoy: popup.mismoDia(modelData.fecha, popup.hoy)
                             readonly property bool esElegido: popup.haySeleccion && popup.mismoDia(modelData.fecha, popup.elegido)
 
                             Rectangle {
                                 anchors.centerIn: parent
-                                width: 28
-                                height: 28
+                                width: Math.min(36, popup.filaAlto - 4)
+                                height: width
                                 radius: height / 2
 
                                 // hoy relleno, elegido a mano solo con contorno
@@ -447,14 +469,14 @@ Item {
                         id: mesItem
                         required property int index
                         width: vistaMeses.width / 4
-                        height: 66
+                        height: vistaMeses.parent.height / 3
 
                         readonly property bool esteMes: index === popup.hoy.getMonth() && popup.verAnio === popup.hoy.getFullYear()
 
                         Rectangle {
                             anchors.centerIn: parent
                             width: parent.width - 8
-                            height: 54
+                            height: parent.height - 12
                             radius: Theme.shapeMd
                             color: {
                                 if (mesItem.index === popup.verMes)
