@@ -22,8 +22,21 @@ Item {
 
     readonly property bool enabled: mode === "wifi" ? Net.wifiEnabled : Net.btEnabled
 
-    // pasado esto se arrastra en vez de seguir estirando la isla
-    readonly property int listMax: 250
+    // the tallest the panel may be: the sheet's room in the control center,
+    // set by ExpandedPanel. 0 = unknown, and the list stops at 250
+    property real maxHeight: 0
+
+    // the list grows until the sheet fills the control center, then
+    // scrolls. a fixed 250 showed about four cards, the rest behind a
+    // scroll, with the control center's room unused
+    readonly property real listMax: {
+        if (popup.maxHeight <= 0)
+            return 250;
+        // the rest of the column: title bar, switch card, the "show all"
+        // button, the spacing between them, and implicitHeight's 4
+        const rest = titleBar.height + switchCard.height + 2 * col.spacing + (allBox.visible ? allBox.height + col.spacing : 0) + 4;
+        return Math.max(250, popup.maxHeight - rest);
+    }
 
     // a network's or device's card, before it opens
     readonly property int rowH: 52
@@ -99,6 +112,7 @@ Item {
             // ── barra de título ──
             // la x en su propia fila, si no se confunde con la tarjeta de abajo
             Item {
+                id: titleBar
                 width: parent.width
                 height: 26
 
@@ -147,6 +161,7 @@ Item {
 
             // ── encabezado con interruptor ──
             Rectangle {
+                id: switchCard
                 width: parent.width
                 height: 46
                 radius: Theme.shapeLg
@@ -775,6 +790,7 @@ Item {
             // outlined, so it doesn't read as one more device. its Item adds
             // 6 px to the column's 10 over it
             Item {
+                id: allBox
                 width: parent.width
                 height: allBtn.height + 6
                 visible: popup.enabled && popup.unnamedCount > 0

@@ -513,6 +513,7 @@ Item {
         }
 
         Item {
+            id: overlayArea
             anchors.fill: parent
             anchors.margins: 14
             anchors.bottomMargin: 12
@@ -609,6 +610,8 @@ Item {
                         id: connComp
                         ConnPanel {
                             mode: root.overlay
+                            // the sheet's full height less its 14 px margins
+                            maxHeight: overlayArea.height - 28
                             onClosed: root.closeOverlay()
                             onHandedOff: root.closeRequested()
                         }
