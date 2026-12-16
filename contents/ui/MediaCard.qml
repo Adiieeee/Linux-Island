@@ -71,7 +71,9 @@ Item {
     // reports the restart by no signal at all (measured: no Seeked, no
     // PropertiesChanged; Position reads 0 after ~55 ms), so during a skip
     // back the position is asked for every restartPoll ms, and a jump back
-    // on the same track ends the skip at once, skipMin or not
+    // on the same track ends the skip at once, skipMin or not. not for a
+    // browser (YouTube): it may zero the position before the next video's
+    // title arrives, and its skips keep the full wait
     readonly property int restartPoll: 100
     property bool skipBack: false
     property real skipFromPos: 0
@@ -85,7 +87,7 @@ Item {
             return;
         root.skipFrom = p.track ?? "";
         root.skipLength = root.length;
-        root.skipBack = direction < 0;
+        root.skipBack = direction < 0 && !Media.isBrowser(p);
         root.skipFromPos = root.playhead();
         root.skipping = true;
         skipMinTimer.restart();
