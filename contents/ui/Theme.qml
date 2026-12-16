@@ -160,7 +160,6 @@ QtObject {
     // (other text shares those; the notch shares labelSmall/labelMedium)
     readonly property int labelSize: 13
     readonly property int labelSizeLarge: 14
-    readonly property int labelSizeTitle: 15
 
     // ── forma ──
     // círculos para acciones sueltas, píldoras con texto, esquinas generosas

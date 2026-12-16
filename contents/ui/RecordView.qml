@@ -65,7 +65,7 @@ Item {
                     text: Cfg.t("GRABACIÓN DE PANTALLA")
                     color: Theme.fg
                     font.family: Theme.font
-                    font.pixelSize: Theme.labelSizeTitle
+                    font.pixelSize: Theme.labelSize
                     font.weight: Theme.labelWeight
                     font.letterSpacing: Theme.labelSpacing
                 }
@@ -79,20 +79,27 @@ Item {
             }
 
             // cerrar
+            // the notifications' close button: a filled circle
             Rectangle {
                 anchors.right: parent.right
                 anchors.top: parent.top
-                width: 30
-                height: 30
+                width: 26
+                height: 26
                 radius: height / 2
-                color: closeMa.containsMouse ? Qt.alpha(Theme.fg, Theme.stateHover) : Qt.alpha(Theme.fg, 0)
+                color: closeMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theme.durShort
+                    }
+                }
 
                 Text {
                     anchors.centerIn: parent
                     text: "close"
-                    color: Theme.fgDim
+                    color: closeMa.containsMouse ? Theme.fg : Theme.fgDim
                     font.family: Theme.fontIcons
-                    font.pixelSize: 18
+                    font.pixelSize: 15
                 }
 
                 MouseArea {
@@ -105,12 +112,6 @@ Item {
             }
         }
 
-        Rectangle {
-            width: parent.width
-            height: 1
-            color: Theme.outline
-        }
-
         // píldora seleccionable reutilizable
         component ChoicePill: Rectangle {
             id: cp
@@ -121,7 +122,9 @@ Item {
             width: cpText.implicitWidth + 26
             height: 30
             radius: height / 2
-            color: active ? Theme.inverted : cpMa.containsMouse ? Theme.surfaceHigh : "transparent"
+            // a see-through resting fill (hard rule 6): "transparent" to the
+            // opaque hover grey flashed grey midway
+            color: active ? Theme.inverted : cpMa.containsMouse ? Qt.alpha(Theme.fg, Theme.stateHover) : Qt.alpha(Theme.fg, 0)
             border.width: active ? 0 : 1
             border.color: Theme.outline
 
@@ -138,8 +141,8 @@ Item {
                 color: cp.active ? Theme.invertedFg : Theme.fgDim
                 // words now (folder buttons), not numbers
                 font.family: Theme.font
-                font.pixelSize: Theme.labelMedium
-                font.weight: Font.Medium
+                font.pixelSize: Theme.labelSize
+                font.weight: Theme.labelWeight
             }
 
             MouseArea {
@@ -313,7 +316,8 @@ Item {
                 text: tr.label
                 color: tr.checked ? Theme.fg : Theme.fgDim
                 font.family: Theme.font
-                font.pixelSize: Theme.bodyMedium
+                font.pixelSize: Theme.labelSize
+                font.weight: Theme.labelWeight
             }
 
             Rectangle {
@@ -418,8 +422,8 @@ Item {
                     text: Recorder.recording ? Cfg.t("Detener grabación") : Cfg.t("Empezar a grabar")
                     color: Theme.fg
                     font.family: Theme.font
-                    font.pixelSize: Theme.bodyMedium
-                    font.weight: Font.Medium
+                    font.pixelSize: Theme.labelSize
+                    font.weight: Theme.labelWeight
                 }
             }
 
@@ -460,9 +464,10 @@ Item {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Cfg.t("Abrir carpeta de grabaciones")
-                    color: Theme.fgDim
+                    color: Theme.fg
                     font.family: Theme.font
-                    font.pixelSize: Theme.bodyMedium
+                    font.pixelSize: Theme.labelSize
+                    font.weight: Theme.labelWeight
                 }
             }
 

@@ -91,7 +91,7 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   title case from the BBC. `Theme.labelSpacing` is 0, since tracking made
   for capitals looked loose on lower case. In lower case the labels also
   looked thin and small at 10–11 px and regular weight, so they have
-  their own sizes, 13–15 px (`Theme.labelSize*`; the notch shares the
+  their own sizes, 13–14 px (`Theme.labelSize*`; the notch shares the
   `label*` sizes, other text `body*`), at `Theme.labelWeight`, Medium.
   Bold, as the panel clock, was too heavy on the Wi-Fi/Bluetooth tiles,
   and DemiBold still a little; the numbers (clock, percentages) stay Bold.
@@ -99,6 +99,11 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   Sound and Brightness, as the user asked (14 px stood out too much);
   CPU, RAM and GPU a step under it (`bodySmall`), too big next to the bars.
   "Coffee Mode" keeps its capital M: the user reads it as a name.
+- **The recording view looks like the notifications'.** White sheet edge,
+  no divider under the header, the same filled round close button, the
+  title at `labelSize`, and the toggles', pills' and buttons' text at
+  the labels' size and weight. Its pills rest at `Qt.alpha(fg, 0)`, not
+  `"transparent"` (hard rule 6).
 - **Plasma's "applet is open" line** under the panel is hidden by setting
   `expandedFeedback` invisible up the parent chain. If a Plasma update
   renames it, the line just comes back.
