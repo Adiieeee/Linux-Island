@@ -120,6 +120,11 @@ Item {
     property bool peeking: false
     property string peekedKey: ""
 
+    // a title or artist as StyledText, which would read < and & as markup
+    function escaped(s: string): string {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
     function maybePeek(): void {
         if (!root.media || !root.isPlaying || Lyrics.key === "" || Lyrics.key === root.peekedKey)
             return;
@@ -434,12 +439,13 @@ Item {
 
                 // "Title - Artist" on one line, in the lyric line's font
                 // (LyricLine), so the peek and the lyrics after it read as
-                // one strip. two lines, title over artist, were too tight
-                // for a 30 px bar
+                // one strip; the title bold, so the two parts tell apart.
+                // two lines, title over artist, were too tight for a 30 px bar
                 MarqueeText {
                     anchors.centerIn: parent
                     width: Theme.lyricsWidth
-                    text: Lyrics.artist !== "" ? Lyrics.track + " - " + Lyrics.artist : Lyrics.track
+                    textFormat: Text.StyledText
+                    text: "<b>" + root.escaped(Lyrics.track) + "</b>" + (Lyrics.artist !== "" ? " - " + root.escaped(Lyrics.artist) : "")
                     running: peekLayer.visible
                     paused: !root.isPlaying
                     scrollMs: Theme.peekDuration - 2 * Theme.marqueeHold

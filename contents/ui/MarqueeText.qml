@@ -12,6 +12,9 @@ Item {
     property alias text: label.text
     property alias color: label.color
     property alias font: label.font
+    // plain by default; Text.StyledText for a line with bold parts (the
+    // track peek), whose text must then escape &, < and >
+    property alias textFormat: label.textFormat
     // how long the slide itself takes
     property int scrollMs: 3000
     // px per second; above 0 it sets the slide's time instead of scrollMs,
