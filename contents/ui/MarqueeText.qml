@@ -12,7 +12,7 @@ Item {
     property alias text: label.text
     property alias color: label.color
     property alias font: label.font
-    // plain by default; Text.StyledText for a line with bold parts (the
+    // plain by default; Text.RichText for a line with a heavier part (the
     // track peek), whose text must then escape &, < and >
     property alias textFormat: label.textFormat
     // how long the slide itself takes

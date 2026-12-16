@@ -120,7 +120,7 @@ Item {
     property bool peeking: false
     property string peekedKey: ""
 
-    // a title or artist as StyledText, which would read < and & as markup
+    // a title or artist as rich text, which would read < and & as markup
     function escaped(s: string): string {
         return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
@@ -439,13 +439,15 @@ Item {
 
                 // "Title - Artist" on one line, in the lyric line's font
                 // (LyricLine), so the peek and the lyrics after it read as
-                // one strip; the title bold, so the two parts tell apart.
-                // two lines, title over artist, were too tight for a 30 px bar
+                // one strip; the title extra bold, so the two parts tell
+                // apart (plain bold, StyledText's <b>, was too close to the
+                // artist). two lines, title over artist, were too tight for a
+                // 30 px bar
                 MarqueeText {
                     anchors.centerIn: parent
                     width: Theme.lyricsWidth
-                    textFormat: Text.StyledText
-                    text: "<b>" + root.escaped(Lyrics.track) + "</b>" + (Lyrics.artist !== "" ? " - " + root.escaped(Lyrics.artist) : "")
+                    textFormat: Text.RichText
+                    text: "<span style=\"font-weight:" + Font.ExtraBold + "\">" + root.escaped(Lyrics.track) + "</span>" + (Lyrics.artist !== "" ? " - " + root.escaped(Lyrics.artist) : "")
                     running: peekLayer.visible
                     paused: !root.isPlaying
                     scrollMs: Theme.peekDuration - 2 * Theme.marqueeHold

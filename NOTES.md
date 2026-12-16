@@ -478,10 +478,12 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   over artist (12/10 px, 26.6 px tall with Inter): on a 30 px bar that
   left 2 px of air above and below, and even scaled to 11/9 it looked
   cramped. It is now one line, "Title - Artist", in the lyric line's
-  font (`labelMedium`, Medium), with the title bold so the two parts
-  tell apart. That needs `Text.StyledText` (`MarqueeText.textFormat`,
-  plain everywhere else), so both names go through `escaped()`: an `&`
-  or `<` in a title would otherwise be read as markup.
+  font (`labelMedium`, Medium), with the title extra bold (800) so the
+  two parts tell apart; plain bold (700) was too close to the artist.
+  `StyledText`'s `<b>` stops at 700, so it is `Text.RichText` with a
+  `font-weight` span (`MarqueeText.textFormat`, plain everywhere else),
+  and both names go through `escaped()`: an `&` or `<` in a title would
+  otherwise be read as markup.
 
 - Text is white. Secondary text used to be grey (`fgDim` #B3B3B3, the
   media card's `mediaDim` #9A9A9A, the artist line at 85 %) and read as
