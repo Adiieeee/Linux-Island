@@ -15,8 +15,8 @@ PlasmoidItem {
 
     preferredRepresentation: compactRepresentation
 
-    // the notch's alerts wait while the control center is open: its
-    // sliders show every level already
+    // the notch's alerts wait while the control center is open, all but
+    // the volume and the brightness (Alerts.paused)
     Binding {
         target: Alerts
         property: "paused"

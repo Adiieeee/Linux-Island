@@ -281,7 +281,11 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   has none, see below.
 - `armed` turns on `Theme.alertArmDelay` after start: the models report
   their first values then, which aren't changes. `paused` (the control
-  center is open) drops alerts: its sliders show the levels already.
+  center is open) drops every alert but the volume and the brightness
+  (`isLevel`), which the user wants in the notch there too, from the keys
+  or the sliders. Opening it hides an alert on show unless it's one of
+  those. The brightness then takes any context: the slider calls
+  PowerDevil with its own, and nothing dims a screen in use.
 - A new default output reports its own volume as it comes in, which
   replaced the alert naming it. The volume stays quiet for
   `Theme.alertQuietMs` after `PreferredDevice.sink` changes.

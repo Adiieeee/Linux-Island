@@ -27,7 +27,8 @@ below it.
   the charger, the battery going down to 20% and 10%, a saved recording,
   and a timer running out (with KDE's alarm sound; it stays until you
   touch the notch). Over a fullscreen game or video the notch comes up
-  just for the alert.
+  just for the alert. With the control center open, only the volume and
+  the brightness alert, its sliders included.
 - Optional: tint the notch with the album art's colours.
 - Optional, experimental: keep the notch above fullscreen games. Hovering it
   there opens a small game panel with the player, the meters and recording.
@@ -109,7 +110,8 @@ Without one of these, its section stays empty and the rest keeps working.
   Then **Add…** under *Custom shortcuts*, press the key, and **Reassign**
   it from Power Management. One command per key: `0` brightness up, `1`
   down, `2` and `3` the small steps (Shift+). The `1` after it hides KDE's
-  pop-up; only changes from `linuxisland` alert.
+  pop-up; only changes from `linuxisland` alert (any change while the
+  control center is open).
 - **Do Not Disturb bell.** To see Plasma's bell in the system tray only
   while Do Not Disturb is on (crossed out): Configure System Tray →
   Entries → Notifications → **Shown when relevant**. The island marks

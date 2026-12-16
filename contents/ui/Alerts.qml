@@ -41,13 +41,21 @@ QtObject {
     property bool critical: false
     readonly property bool showing: root.kind !== ""
 
-    // the control center is open (main.qml): its sliders already show
-    // every level, so nothing alerts, and an alert on show goes. a timer's
-    // alert goes for good: opening it is how the notch gets touched
+    // the control center is open (main.qml): nothing alerts but the
+    // levels, and an alert on show goes unless it's one. the volume and
+    // the brightness still show in the notch, from the keys or the
+    // control center's own sliders (the user's wish: the notch answers
+    // whatever moves them). a timer's alert goes for good: opening the
+    // control center is how the notch gets touched
     property bool paused: false
     onPausedChanged: if (root.paused) {
         root.timerRinging = false;
-        root.hide();
+        if (!root.isLevel(root.kind))
+            root.hide();
+    }
+
+    function isLevel(kind: string): bool {
+        return kind === "volume" || kind === "brightness";
     }
 
     // the sources' first values after the widget starts aren't changes
@@ -66,7 +74,7 @@ QtObject {
     // critical; the ones left out go back to their defaults. ms 0: it stays
     // until something hides it (the timer's)
     function show(kind: string, props, ms: int): void {
-        if (!root.armed || root.paused || !root.allowed(kind))
+        if (!root.armed || (root.paused && !root.isLevel(kind)) || !root.allowed(kind))
             return;
         root.icon = props.icon ?? "";
         root.image = props.image ?? "";
@@ -178,8 +186,9 @@ QtObject {
     // only the brightness keys set up as in the README: they call
     // PowerDevil with its indicator off and the context "linuxisland".
     // PowerDevil announces every change with the context that asked for
-    // it, so dimming when idle, the control center's slider or Plasma's
-    // brightness applet don't alert
+    // it, so dimming when idle or Plasma's brightness applet don't alert.
+    // with the control center open (paused) any change does: that's its
+    // slider (or the keys), and nothing dims a screen in use
     readonly property BC.ScreenBrightnessControl screens: BC.ScreenBrightnessControl {}
 
     // each display's ceiling, by its DBus name (the model's displayName)
@@ -220,7 +229,7 @@ QtObject {
     }
 
     function brightnessAlert(display: string, brightness: int, context: string): void {
-        if (context !== "linuxisland")
+        if (context !== "linuxisland" && !root.paused)
             return;
         const max = root.maxBrightness(display);
         if (max <= 0)
