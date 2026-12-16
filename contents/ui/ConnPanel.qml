@@ -509,8 +509,11 @@ Item {
                                     return popup.mode === "wifi" && Net.noInternet ? Cfg.t("Conectado sin internet") : Cfg.t("Conectado");
                                 if (cr.isKnown)
                                     return Cfg.t("Guardado");
-                                return Cfg.t("Disponible");
+                                // under Available a Wi-Fi network needs no
+                                // "Available": its name alone, centred
+                                return popup.mode === "wifi" ? "" : Cfg.t("Disponible");
                             }
+                            visible: text !== ""
                             color: cr.didFail ? Theme.alert : cr.isConnected ? Theme.fg : Theme.fgVariant
                             font.family: Theme.font
                             font.pixelSize: Theme.labelMedium
@@ -680,7 +683,7 @@ Item {
                             visible: popup.connectedList.length > 0
 
                             SectionLabel {
-                                text: popup.mode === "wifi" ? Cfg.t("CONECTADO") : Cfg.t("CONECTADOS")
+                                text: popup.mode === "wifi" ? Cfg.t("RED ACTUAL") : Cfg.t("CONECTADOS")
                             }
 
                             Column {
@@ -731,7 +734,7 @@ Item {
                             spacing: 8
 
                             SectionLabel {
-                                text: popup.mode === "wifi" ? Cfg.t("REDES CERCANAS") : Cfg.t("DISPOSITIVOS CERCANOS")
+                                text: popup.mode === "wifi" ? Cfg.t("DISPONIBLES") : Cfg.t("DISPOSITIVOS CERCANOS")
                             }
 
                             Column {

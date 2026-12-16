@@ -549,13 +549,20 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   That button sits under the list, not at its end, so it needs no scrolling.
 - The Wi-Fi/Bluetooth panel has its scrollbar in the sheet's margin
   (`rightMargin: -8`): over the list it covered the cards' right edge.
-- Wi-Fi lists only networks in range, as KDE's applet does: a saved one
-  shows among the nearby ones, first and marked Saved (`saved`, so its row
-  is `isKnown`: it connects with its profile and can be forgotten). There
+- Wi-Fi lists only networks in range, as KDE's applet does: "Current
+  network" (marked Connected, or Connected without internet), then
+  "Available", where a saved one comes first and marked Saved (`saved`, so
+  its row is `isKnown`: it connects with its profile and can be forgotten)
+  and the rest show only their name. There
   was a "Saved networks" section with every network ever joined, most of
   them out of range. Saved means a profile whose name is the SSID, as
   before: nmcli's connection list has no SSID column, and asking each
   profile for it would be one nmcli call per profile.
+- **A network has as many lines in nmcli's list as access points**
+  (a mesh, an office, 2.4 and 5 GHz), strongest first, and the one in use
+  is often not the first. `Net.readNetList` keeps one row per name,
+  connected if any of its lines is in use; keeping the first line showed a
+  network with 15 access points as not connected.
 - Its list grows until the sheet fills the control center, and only then
   scrolls: ExpandedPanel passes the sheet's room as `maxHeight`, and
   `listMax` is that less the rest of the column (named items, not
