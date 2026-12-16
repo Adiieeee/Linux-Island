@@ -274,7 +274,11 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
 
 - `Alerts` holds one alert; `CompactPill` shows it in the middle (mode
   `"alert"`, before every other mode) and `AlertView` draws it. Every
-  source is a live signal from Plasma's own models; nothing polls.
+  source is a live signal from Plasma's own models; nothing polls. A
+  level's bar fills the notch's middle; a line (icon, text and maybe a
+  number) is centred as one group, elided only when it's wider than the
+  middle. It used to start at the left edge, so a short one sat off to
+  one side.
 - KDE's OSD can't be hidden from a widget: plasmashell draws it whenever a
   component calls `org.kde.osdService`. Volume: plasma-pa has its own
   switches (Sound → Configure Volume Controls…). Brightness: PowerDevil

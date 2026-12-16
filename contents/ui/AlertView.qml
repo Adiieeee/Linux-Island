@@ -14,10 +14,15 @@ Item {
 
     implicitHeight: 20
 
+    // a line's icon, text and number, as one group: a line is centred in
+    // the notch (it sat at the left edge, short ones looked off to one
+    // side); a level's bar fills it from the left
+    readonly property real lineWidth: glyph.width + 10 + line.width + (lineValue.visible ? 12 + lineValue.implicitWidth : 0)
+
     // the icon, or a copied picture in its place (the icon until it loads)
     Item {
         id: glyph
-        anchors.left: parent.left
+        x: root.level ? 0 : Math.max(0, Math.round((root.width - root.lineWidth) / 2))
         anchors.verticalCenter: parent.verticalCenter
         width: 20
         height: 20
@@ -45,11 +50,10 @@ Item {
         }
     }
 
-    // ── a level: bar and number. a line can carry a number too (a
-    // device's battery) ──
+    // ── a level: bar and number ──
     Text {
         id: valueText
-        visible: root.level || Alerts.valueText !== ""
+        visible: root.level
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         width: valueMetrics.advanceWidth
@@ -120,18 +124,33 @@ Item {
         }
     }
 
-    // ── anything else: one line ──
+    // ── anything else: one line, as wide as its text up to the room left,
+    // then elided. it can carry a number too (a device's battery) ──
     Text {
+        id: line
         visible: !root.level
         anchors.left: glyph.right
         anchors.leftMargin: 10
-        anchors.right: valueText.visible ? valueText.left : parent.right
-        anchors.rightMargin: valueText.visible ? 12 : 0
         anchors.verticalCenter: parent.verticalCenter
+        width: Math.min(implicitWidth, root.width - glyph.width - 10 - (lineValue.visible ? 12 + lineValue.implicitWidth : 0))
         text: Alerts.text
         color: root.tone
         elide: Text.ElideRight
         font.family: Theme.font
+        font.pixelSize: Theme.bodySmall
+        font.weight: Font.Bold
+    }
+
+    Text {
+        id: lineValue
+        visible: !root.level && Alerts.valueText !== ""
+        anchors.left: line.right
+        anchors.leftMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+        text: Alerts.valueText
+        color: root.tone
+        font.family: Theme.fontDots
+        font.features: Theme.numFeatures
         font.pixelSize: Theme.bodySmall
         font.weight: Font.Bold
     }
