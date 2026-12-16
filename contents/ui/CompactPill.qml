@@ -186,8 +186,8 @@ Item {
         return Math.max(0, Math.min(gap, cap));
     }
     readonly property real capsuleHeight: root.height + 2 * root.reach
-    // the dots and the clock grow or shrink with the bar, as the art and
-    // the waveform below do (Theme.islandBaseHeight)
+    // the dots, the clock and the track peek grow or shrink with the bar,
+    // as the art and the waveform below do (Theme.islandBaseHeight)
     readonly property real sizeRatio: root.horizontal && root.capsuleHeight > 0 ? root.capsuleHeight / Theme.islandBaseHeight : 1
 
     // art and waveform are squares inset from the notch's body by the same
@@ -443,8 +443,11 @@ Item {
                         paused: !root.isPlaying
                         scrollMs: Theme.peekDuration - 2 * Theme.marqueeHold
                         // a size above the artist and bold, so the two lines
-                        // read as title and byline at a glance
-                        font.pixelSize: Theme.bodySmall
+                        // read as title and byline at a glance. both scale
+                        // with the bar, as the dots and the clock: at 30 px
+                        // 12 and 10 left 2 px of air above and below, 11 and
+                        // 9 leave 3-4
+                        font.pixelSize: Math.round(Theme.bodySmall * root.sizeRatio)
                         font.weight: Font.Bold
                     }
                     MarqueeText {
@@ -455,7 +458,7 @@ Item {
                         paused: !root.isPlaying
                         scrollMs: Theme.peekDuration - 2 * Theme.marqueeHold
                         color: Theme.fgDim
-                        font.pixelSize: Theme.labelSmall
+                        font.pixelSize: Math.round(Theme.labelSmall * root.sizeRatio)
                     }
                 }
             }
