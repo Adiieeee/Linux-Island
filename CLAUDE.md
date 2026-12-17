@@ -30,6 +30,8 @@ kpackagetool6 -t Plasma/Applet -u .
 
 `plasmoidviewer` (plasma-sdk) is not installed. To test a QML piece outside Plasma, `/usr/lib/qt6/bin/qml` works for files that don't need `Plasmoid` (import the folder with `import "file:///…/contents/ui"`). Add `QT_QPA_PLATFORM=offscreen` to skip the window, and `QT_FORCE_STDERR_LOGGING=1` to see `console.log`, which otherwise goes to the journal. The code is **not** `qmlformat`-clean, so don't run it over whole files; that would rewrite every file.
 
+To test against a fake MPRIS player, don't use a bare `dbus-run-session`: it still shares the session's `XDG_RUNTIME_DIR`, so the portal and accessibility services it activates took down the real document portal and replaced the real accessibility bus's socket.
+
 If you change the popup's size, Plasma keeps the old one in `popupHeight`/`popupWidth` under the applet's `[Configuration]` group in `~/.config/plasma-org.kde.plasma.desktop-appletsrc`. Stop plasmashell, delete those keys, then start it again.
 
 ## Architecture
