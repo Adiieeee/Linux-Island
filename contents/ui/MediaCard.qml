@@ -303,6 +303,8 @@ Item {
             component Mancha: Item {
                 id: mancha
                 property int periodo: 9000
+                // its width, as a share of the card's
+                property real ancho: 0.8
                 property real desdeX: 0
                 property real hastaX: 0
                 property real desdeY: 0
@@ -311,8 +313,13 @@ Item {
                 property real faseX: 0
                 property real faseY: 0
 
-                // más ancha que la tarjeta, así se ven como una sola masa y no tres manchas
-                width: card.width * 1.4
+                // each colour has its own part of the card (left, right and
+                // middle) and only drifts around it, so all three show from
+                // the first moment and at every one after. they were 1.4
+                // times the card's width and all started near its middle:
+                // the top one covered the other two, and the card was one
+                // colour until they had drifted out from under it (~10 s)
+                width: card.width * mancha.ancho
                 height: width
                 // cada mancha va y viene sola, tiempos distintos para que no se repita
                 // the centre swings from desde to hasta and back, eased as
@@ -345,24 +352,26 @@ Item {
             Mancha {
                 id: mancha0
                 periodo: 9000
-                desdeX: card.width * 0.15
-                hastaX: card.width * 0.55
+                desdeX: 0
+                hastaX: card.width * 0.2
                 desdeY: card.height * 0.15
                 hastaY: card.height * 0.8
             }
             Mancha {
                 id: mancha1
                 periodo: 12000
-                desdeX: card.width * 0.75
-                hastaX: card.width * 0.35
+                desdeX: card.width * 0.9
+                hastaX: card.width * 0.72
                 desdeY: card.height * 0.85
                 hastaY: card.height * 0.2
             }
             Mancha {
                 id: mancha2
                 periodo: 15000
-                desdeX: card.width * 0.45
-                hastaX: card.width * 0.85
+                // drawn last, over the other two: narrower, to leave them room
+                ancho: 0.6
+                desdeX: card.width * 0.4
+                hastaX: card.width * 0.52
                 desdeY: card.height * 0.35
                 hastaY: card.height * 0.95
             }

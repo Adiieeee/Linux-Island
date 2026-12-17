@@ -163,6 +163,10 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   voice note (read from the logo, they'd be half white). `CoverTones`
   waits `Theme.coverWait` first: a browser sends the title before the
   picture, and a colour set would flash by on every video.
+- **All three colours at once.** The card's blobs were 1.4 times its width
+  and started near its middle, so the top one hid the other two and the
+  card was one colour for its first ~10 s. Each now keeps to its own part
+  (left, right, middle), and the top one is narrower.
 - **A browser video shows a play tile** (`NoteGlyph` kind `"video"`, a
   rounded rectangle with the triangle cut out, white like the notes)
   wherever a song would show ♪, ♫ or nothing: a video without lyrics isn't
