@@ -208,8 +208,11 @@ QtObject {
             root.apply(root.cache[k]);
             return;
         }
-        // Drive's title is a stand-in, not the song's: nothing to look up
-        if (Media.isDrive(root.player)) {
+        // no artist: a video file in Haruna (its title is the file's name) or
+        // Google Drive's player (its title is a stand-in), not a song to look
+        // up. LRCLIB refuses an empty artist, and a match on the title alone
+        // would be a guess. an artist that arrives later is a new key
+        if (root.artist === "") {
             root.stopAsking();
             root.apply(null);
             return;
@@ -284,12 +287,14 @@ QtObject {
         xhr.send();
     }
 
-    // only 200 and 404 are answers. LRCLIB often replies 503 or 429 when
-    // busy, and caching that as "no lyrics" lost songs it does have
+    // only 200, 404 and 400 are answers. LRCLIB often replies 503 or 429 when
+    // busy, and caching that as "no lyrics" lost songs it does have. 400
+    // means it won't take the question (a length over an hour): asking again
+    // gets the same, so on to the next step
     function answer(k: string, step: int, len: real, status: int, body: string): void {
         if (k !== root.asking)
             return;
-        if (status === 200 || status === 404) {
+        if (status === 200 || status === 404 || status === 400) {
             let data = null;
             if (status === 200) {
                 try {

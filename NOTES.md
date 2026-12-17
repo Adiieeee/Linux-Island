@@ -239,7 +239,12 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
 - From LRCLIB by XHR (never through a shell): `/api/get`, then
   `/api/search`, then a search with version notes stripped from the title.
   A result counts only with synced lines and a duration within 3 s.
-- Only HTTP 200 and 404 are answers. 503/429 and network errors retry after
+- A player with no artist isn't looked up (a video file in Haruna, Google
+  Drive), and HTTP 400 counts as an answer. LRCLIB replies 400 to an empty
+  artist and to a length over an hour; taken for a busy server, it was asked
+  again every 20 s for as long as the file played, the file's name in each
+  request, and the notch's middle stayed blank.
+- Only HTTP 200, 404 and 400 are answers. 503/429 and network errors retry after
   2, 5, 10, then every 20 s. The last 30 answers are cached.
 - No polling: the playhead is extrapolated from the last MPRIS position and
   one single-shot timer is set for the next change, with a re-sync every
