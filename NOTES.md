@@ -148,6 +148,9 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   identity "ZapZap", no desktop entry) whose title stays empty: a voice
   note made the notch show ♫ in place of the date. A player with no title
   (`CompactPill.untitled`) keeps the date.
+- **The time on show** comes from `PlayClock`, out of the
+  media card: the last reported position plus the time since, stepped on
+  at each whole second.
 - **A browser video shows a play tile** (`NoteGlyph` kind `"video"`, a
   rounded rectangle with the triangle cut out, white like the notes)
   wherever a song would show ♪, ♫ or nothing: a video without lyrics isn't
