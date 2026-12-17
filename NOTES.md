@@ -268,6 +268,11 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   which closes the stream. `DataSource` only returns output once a command
   exits, so cava or a helper would mean spawning processes many times a
   second.
+- Each output gets a new `VolumeMonitor` (an `Instantiator` over the default
+  sink). One monitor moved from sink to sink keeps a "destroyed" connection
+  to every sink it ever had, and any of them clears the current target
+  (plasma-pa 6.8.4, `setTarget`): after a headset dropped or reconnected the
+  bars could stay still until the next pause.
 - Height is loudness (short average against the recent peak, so quiet
   masters aren't small) plus motion (±3 dB around that average). A fixed dB
   scale and a scale relative to the peak both failed: songs are mastered

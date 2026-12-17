@@ -137,9 +137,19 @@ Item {
     onLiveChanged: if (!live)
         Qt.callLater(wave.quiet)
 
-    PA.VolumeMonitor {
-        target: wave.live ? PA.PreferredDevice.sink : null
-        onVolumeChanged: wave.push(volume)
+    // a new monitor for each output, never one moved from output to output: a
+    // VolumeMonitor clears its target when any output it ever had goes away,
+    // also one it has left since. switching to another output and then losing
+    // the first (a headset that drops or reconnects) stopped the bars until
+    // the next pause
+    Instantiator {
+        model: wave.live && PA.PreferredDevice.sink ? [PA.PreferredDevice.sink] : []
+
+        delegate: PA.VolumeMonitor {
+            required property PA.VolumeObject modelData
+            target: modelData
+            onVolumeChanged: wave.push(volume)
+        }
     }
 
     Row {
