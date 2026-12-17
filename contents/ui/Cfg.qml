@@ -124,6 +124,7 @@ QtObject {
             "GRABACIÓN": ["Grabación", "Recording"],
             "Nada reproduciéndose": ["Nada reproduciéndose", "Nothing playing"],
             "Reproductor de audio de Drive": ["Reproductor de audio de Drive", "Drive Audio Player"],
+            "Nota de voz de WhatsApp": ["Nota de voz de WhatsApp", "WhatsApp voice note"],
 
             // detalle de red/dispositivo
             "Señal": ["Señal", "Signal"],

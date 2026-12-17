@@ -40,7 +40,10 @@ Item {
     readonly property bool isPlaying: playback === Mpris.PlaybackStatus.Playing
     // playing or paused, not stopped
     readonly property bool media: Cfg.showMini && player !== null && playback !== Mpris.PlaybackStatus.Stopped
-    readonly property string artUrl: player?.artUrl ?? ""
+    readonly property string artUrl: Media.art(player)
+    // a WhatsApp voice note: the logo as its art, and the time left and its
+    // length in the middle
+    readonly property bool voice: Media.isWhatsApp(root.player)
     // a video in the browser (YouTube): a play tile where a music player
     // shows ♪ or ♫, since a video without lyrics isn't "a song without
     // lyrics". not Google Drive's audio player, a browser playing a song
@@ -48,9 +51,8 @@ Item {
     // any other player than Spotify or a browser (Haruna, VLC, ...): a play
     // disc in the same places. it may play a film or a song, and doesn't say
     readonly property bool other: !Media.isSpotify(root.player) && !Media.isBrowser(root.player)
-    // a player with no title isn't playing a song either: a WhatsApp voice
-    // note (ZapZap announces itself as a player, with an empty title). the
-    // date stays, between the art and the waveform
+    // a player with no title isn't playing a song either. the date stays,
+    // between the art and the waveform
     readonly property bool untitled: Lyrics.key === ""
 
     // ── the covers' colours ──
@@ -69,7 +71,7 @@ Item {
     // (notchOnly): the panel's one is still there
     CoverTones {
         id: cardCover
-        url: root.notchOnly ? "" : (Media.cardPlayer?.artUrl ?? "")
+        url: root.notchOnly ? "" : Media.art(Media.cardPlayer)
     }
 
     Binding {
@@ -90,8 +92,9 @@ Item {
     // peek). the notes follow the Windhawk island this is modelled on.
     // "video": a browser video (YouTube) when no line is sung, a play tile
     // in place of ♪, ♫ or the blank. "player": the same for any player but
-    // Spotify and a browser (Haruna), a play disc. a player with no title (a
-    // voice note) shows the date.
+    // Spotify and a browser (Haruna), a play disc. a player with no title
+    // shows the date. "voice": a WhatsApp voice note, its time left and its
+    // length, with the lyrics off too (without a length, the play disc).
     // pausing changes nothing here: the playhead stops, so Lyrics.wide and
     // the line on show stay as they are, and the waveform resting dim says
     // it's paused
@@ -100,6 +103,8 @@ Item {
     readonly property string mode: {
         if (Alerts.showing)
             return "alert";
+        if (root.media && root.voice)
+            return (root.player?.length ?? 0) > 0 ? "voice" : "player";
         if (!root.media || !Lyrics.enabled || root.untitled)
             return "date";
         if (root.peeking)
@@ -134,7 +139,7 @@ Item {
     }
 
     function maybePeek(): void {
-        if (!root.media || !root.isPlaying || Lyrics.key === "" || Lyrics.key === root.peekedKey)
+        if (!root.media || !root.isPlaying || root.voice || Lyrics.key === "" || Lyrics.key === root.peekedKey)
             return;
         root.peekedKey = Lyrics.key;
         root.peeking = true;
@@ -160,6 +165,8 @@ Item {
     readonly property real middleWidth: {
         if (root.mode === "date")
             return dateText.implicitWidth;
+        if (root.mode === "voice")
+            return voiceTime.implicitWidth;
         if (root.mode === "peek" || root.mode === "lyric")
             return Theme.lyricsWidth;
         if (root.mode === "alert")
@@ -389,6 +396,7 @@ Item {
 
             // clip leaves it square; ShadowedImage really rounds it
             Kirigami.ShadowedImage {
+                id: artImg
                 anchors.fill: parent
                 radius: width / 2
                 source: root.artUrl
@@ -401,7 +409,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                visible: root.artUrl === ""
+                visible: root.artUrl === "" || artImg.status === Image.Error
                 text: Icons.music
                 color: Theme.fgDim
                 font.family: Theme.fontIcons
@@ -409,7 +417,7 @@ Item {
             }
         }
 
-        // ── middle: date, track peek, lyric line or a note ──
+        // ── middle: date, track peek, lyric line, voice note or a note ──
         // as wide as the capsule leaves between art and waveform while the
         // width animates, clipped, so a line widening the island is revealed
         // from the centre instead of running over the art
@@ -438,6 +446,18 @@ Item {
                     font.features: Theme.numFeatures
                     font.pixelSize: Theme.bodySmall
                     font.weight: Font.Bold
+                }
+            }
+
+            Layer {
+                id: voiceLayer
+                on: root.mode === "voice"
+
+                VoiceTime {
+                    id: voiceTime
+                    anchors.centerIn: parent
+                    player: root.voice ? root.player : null
+                    shown: voiceLayer.on && !root.asleep
                 }
             }
 

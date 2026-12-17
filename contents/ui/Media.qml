@@ -30,7 +30,7 @@ QtObject {
         // browser or Spotify open with nothing loaded (or stopped) still
         // has an MPRIS row: counted, it showed the card's arrows next to a
         // lone YouTube video, and they led to an empty "Nothing playing"
-        readonly property bool loaded: (container?.track ?? "") !== "" && (container?.playbackStatus ?? Mpris.PlaybackStatus.Stopped) !== Mpris.PlaybackStatus.Stopped
+        readonly property bool loaded: root.isLoaded(container)
         onLoadedChanged: Qt.callLater(root.rebuild)
         // which one the island follows can change when one starts or stops
         readonly property bool playing: (container?.playbackStatus ?? Mpris.PlaybackStatus.Stopped) === Mpris.PlaybackStatus.Playing
@@ -76,10 +76,19 @@ QtObject {
     }
 
     // the island follows Plasma's pick (the player that's playing, else the
-    // last active one), except when several play at once: then Spotify
-    // first, then a browser (YouTube), then the rest. Plasma would keep the
-    // one that started first, so YouTube stayed while Spotify played too
+    // last active one), except when several play at once: then a WhatsApp
+    // voice note (short, and just started by hand), then Spotify, then a
+    // browser (YouTube), then the rest. Plasma would keep the one that
+    // started first, so YouTube stayed while Spotify played too
     property var preferred: null
+
+    // something to show: a track, playing or paused. a WhatsApp voice note
+    // counts too, though it has no title
+    function isLoaded(player): bool {
+        if ((player?.playbackStatus ?? Mpris.PlaybackStatus.Stopped) === Mpris.PlaybackStatus.Stopped)
+            return false;
+        return (player?.track ?? "") !== "" || root.isWhatsApp(player);
+    }
 
     // several playing at once: the best ranked, or Plasma's pick if it
     // ranks as high. one or none playing: null, Plasma's pick stands
@@ -94,11 +103,13 @@ QtObject {
     }
 
     function rank(p): int {
-        if (root.isSpotify(p))
+        if (root.isWhatsApp(p))
             return 0;
-        if (root.isBrowser(p))
+        if (root.isSpotify(p))
             return 1;
-        return 2;
+        if (root.isBrowser(p))
+            return 2;
+        return 3;
     }
 
     readonly property var active: root.preferred ?? root.muxRow?.container ?? (root.players.length > 0 ? root.players[0] : null)
@@ -132,6 +143,21 @@ QtObject {
     // folder's; Plasma Integration then puts the page's origin in the album
     function isDrive(player): bool {
         return root.isBrowser(player) && /^https:\/\/drive\.google\.com\/?$/.test(player.album ?? "") && (player.artist ?? "") === "";
+    }
+
+    // a voice note (or a video) playing in WhatsApp, that is ZapZap
+    // (Notifs.aliases). it sends no title, artist or picture, but its length
+    // and position are right. its web engine announces nothing at all for
+    // less than 5 s of sound, so a very short one never shows
+    function isWhatsApp(player): bool {
+        return !!player && Notifs.alias(player.identity ?? "", player.desktopEntry ?? "")?.name === "WhatsApp";
+    }
+
+    // the picture to show: the player's cover, or WhatsApp's logo
+    function art(player): string {
+        if (root.isWhatsApp(player))
+            return Notifs.alias(player.identity ?? "", player.desktopEntry ?? "").logo;
+        return player?.artUrl ?? "";
     }
 
     // the title to show: the player's own, or a generic name for Drive

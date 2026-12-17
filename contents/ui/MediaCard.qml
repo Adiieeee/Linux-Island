@@ -207,7 +207,7 @@ Item {
     readonly property bool isPlaying: (player?.playbackStatus ?? 0) === Mpris.PlaybackStatus.Playing
 
     // plasma ya manda la url de la carátula resuelta
-    readonly property string artUrl: player?.artUrl ?? ""
+    readonly property string artUrl: Media.art(player)
 
     // icono de la app si no hay carátula
     readonly property string appIcon: player?.iconName ?? ""
@@ -563,7 +563,7 @@ Item {
             // (still), which mustn't redraw every frame over the game
             MarqueeText {
                 width: parent.width
-                text: Media.title(root.player) || Cfg.t("Nada reproduciéndose")
+                text: Media.isWhatsApp(root.player) ? Cfg.t("Nota de voz de WhatsApp") : Media.title(root.player) || Cfg.t("Nada reproduciéndose")
                 color: Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.bodyMedium

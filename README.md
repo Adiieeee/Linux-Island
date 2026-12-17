@@ -117,8 +117,8 @@ Without one of these, its section stays empty and the rest keeps working.
   Entries → Notifications → **Shown when relevant**. The island marks
   notifications read as they come in, so new ones don't bring the bell
   back; a file copy or download in progress still does.
-- **WhatsApp.** Notifications from ZapZap show as WhatsApp. For WhatsApp's
-  logo too, save it as `contents/local/whatsapp.svg` (git ignores that
+- **WhatsApp.** Notifications from ZapZap show as WhatsApp, and a voice note
+  shows its time left and its length in the notch. For WhatsApp's logo too, save it as `contents/local/whatsapp.svg` (git ignores that
   folder: a brand's logo can't ship in the repo).
 - **Shortcut.** Right-click the island → **Configure Linux Island…** →
   **Keyboard Shortcuts**. The shortcut turns the notch over games on and off.

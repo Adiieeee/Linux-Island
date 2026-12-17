@@ -146,10 +146,16 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   Drive's page.
 - **ZapZap** (WhatsApp) registers an MPRIS player (`chromium.instance…`,
   identity "ZapZap", no desktop entry) whose title stays empty: a voice
-  note made the notch show ♫ in place of the date. A player with no title
-  (`CompactPill.untitled`) keeps the date.
-- **The time on show** comes from `PlayClock`, out of the
-  media card: the last reported position plus the time since, stepped on
+  note made the notch show ♫ in place of the date. Now any ZapZap player
+  counts as a voice note (`Media.isWhatsApp`, through `Notifs.aliases`):
+  WhatsApp's logo as the art, "−left / length" in the middle (`VoiceTime`,
+  also with the lyrics off), and first in `Media.pick()`, over music that
+  plays on. Measured with the same web engine: length, position and rate
+  (1×, 2×) are right, it reports `Stopped` when the note ends, and a 4 s
+  clip registers no player at all, so a very short note can't show. Any
+  other player with no title (`CompactPill.untitled`) keeps the date.
+- **The time on show** comes from `PlayClock`, shared by the media card and
+  `VoiceTime`: the last reported position plus the time since, stepped on
   at each whole second.
 - **A browser video shows a play tile** (`NoteGlyph` kind `"video"`, a
   rounded rectangle with the triangle cut out, white like the notes)
