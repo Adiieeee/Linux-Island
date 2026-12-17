@@ -39,8 +39,8 @@ below it.
   minutes (or m:ss) or pick a preset. The weather's place is the one set in
   KDE's Weather Report widget (BBC's hourly forecast for it), else
   [wttr.in](https://wttr.in) guesses it from your IP.
-- A media card in the cover's colours, with a seek bar, shuffle and repeat,
-  and arrows to switch between players. A title too long for it slides
+- A media card in the cover's colours (its own for a file without a cover),
+  with a seek bar, shuffle and repeat, and arrows to switch between players. A title too long for it slides
   slowly back and forth.
 - Wi-Fi and Bluetooth, with panels to pick a network or a device. A Wi-Fi
   network without internet gets a "!". Nearby Bluetooth devices without a

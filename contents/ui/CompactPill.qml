@@ -71,7 +71,9 @@ Item {
     // (notchOnly): the panel's one is still there
     CoverTones {
         id: cardCover
-        url: root.notchOnly ? "" : Media.art(Media.cardPlayer)
+        // a voice note's are fixed: WhatsApp's logo is as much white as green
+        url: root.notchOnly || Media.isWhatsApp(Media.cardPlayer) ? "" : Media.art(Media.cardPlayer)
+        fallback: root.notchOnly ? [] : Media.tonesFor(Media.cardPlayer)
     }
 
     Binding {

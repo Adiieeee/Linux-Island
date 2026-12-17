@@ -261,7 +261,8 @@ Item {
 
     // the cover's three colours, worked out in the panel's window (see
     // CoverTones): read here, in the hidden popup, they stayed grey until it
-    // was opened. grey until the first ones arrive
+    // was opened. without a cover, colours of its own (Media.tonesFor).
+    // grey until the first ones arrive
     readonly property var tonos: Media.cardTones.length === 3 ? Media.cardTones : ["#808080", "#808080", "#808080"]
     // how strong the cover's main colour is under the blobs (fondo.wash)
     readonly property real washAlpha: 0.4
@@ -287,12 +288,12 @@ Item {
             // the blobs' paths are measured from here, one radius in (where
             // the old clipped canvas sat), so they swing where they did
             anchors.margins: card.radius
-            visible: root.artUrl !== ""
+            visible: root.artUrl !== "" || Media.isLoaded(root.player)
 
             // the control center's popup is on screen. Qt keeps animating
             // items in a hidden window (measured: ~144 updates a second
             // with the window hidden), so the blobs pause while it's closed,
-            // and while there's no cover. always running, only paused
+            // and while nothing is loaded. always running, only paused
             // toggles: running: false would restart the swing from its
             // start, and Qt ignores paused while an animation isn't running
             // ("setPaused() cannot be used"), so a cover arriving with the

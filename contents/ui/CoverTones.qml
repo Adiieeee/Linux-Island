@@ -1,5 +1,6 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
+import "."
 
 // a cover's three colours, for the media card's blobs (Media.cardTones)
 // and the notch's tint: the palette's real colours by area (highlight and
@@ -16,6 +17,22 @@ Item {
     // the cover's address; "" loads nothing and works nothing out
     property string url: ""
     readonly property bool ready: img.status === Image.Ready
+
+    // the colours to take when there's no cover to read: no address, or it
+    // didn't load. a moment later (Theme.coverWait), in case one is on its
+    // way; at once if there are no colours yet. [] keeps the last ones
+    property var fallback: []
+    readonly property bool bare: root.url === "" || img.status === Image.Error
+
+    Timer {
+        id: bareTimer
+        interval: root.tones.length === 3 ? Theme.coverWait : 0
+        running: root.bare && root.fallback.length === 3
+        onTriggered: root.tones = root.fallback
+    }
+    // another track without a cover: its own colours
+    onFallbackChanged: if (bareTimer.running || root.bare && root.fallback.length === 3)
+        bareTimer.restart()
 
     // the last cover's colours, kept while the next one loads and is
     // worked out: in between, ImageColors gives an empty palette and its

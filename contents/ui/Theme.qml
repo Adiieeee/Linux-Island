@@ -58,6 +58,23 @@ QtObject {
     // the media card's artist line: the text colour at this opacity. it was
     // 0.85 (an opaque grey went muddy over a coloured cover); white now
     readonly property real mediaArtistAlpha: 1
+    // the media card's three colours for something without a cover (a file
+    // in Haruna), where it was plain grey: one of these sets, picked by the
+    // title (Media.tonesFor), so each track keeps its own. no green: that's
+    // a voice note's
+    readonly property var bareTones: [
+        ["#7C4DFF", "#3D5AFE", "#E040FB"], // violet, blue, pink
+        ["#0091EA", "#00BFA5", "#304FFE"], // blue, teal
+        ["#FF6D00", "#D81B60", "#FFAB00"], // orange, rose, amber
+        ["#E91E63", "#7B1FA2", "#FF7043"], // pink, purple, coral
+        ["#00ACC1", "#5E35B1", "#26C6DA"], // cyan, indigo
+        ["#E53935", "#8E24AA", "#FB8C00"] // red, purple, orange
+    ]
+    // a WhatsApp voice note's: WhatsApp's greens
+    readonly property var voiceTones: ["#25D366", "#128C7E", "#57D163"]
+    // a player without a cover keeps the last colours this long before it
+    // gets its own: a browser sends a video's title before its picture
+    readonly property int coverWait: 500
 
     // único color del sistema, solo estados críticos
     readonly property color alert: Cfg.colorAlerta

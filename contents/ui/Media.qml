@@ -160,6 +160,21 @@ QtObject {
         return player?.artUrl ?? "";
     }
 
+    // the media card's colours without a cover to take them from: a voice
+    // note's greens, else a set picked by the title, the same one each time.
+    // [] with nothing loaded: the card stays grey
+    function tonesFor(player): var {
+        if (!root.isLoaded(player))
+            return [];
+        if (root.isWhatsApp(player))
+            return Theme.voiceTones;
+        const title = root.title(player);
+        let h = 0;
+        for (let i = 0; i < title.length; i++)
+            h = (h * 31 + title.charCodeAt(i)) & 0x7fffffff;
+        return Theme.bareTones[h % Theme.bareTones.length];
+    }
+
     // the title to show: the player's own, or a generic name for Drive
     function title(player): string {
         if (root.isDrive(player))
