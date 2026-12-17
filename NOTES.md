@@ -158,7 +158,8 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   `VoiceTime`: the last reported position plus the time since, stepped on
   at each whole second.
 - **No cover.** The card was plain grey; it takes one of `Theme.bareTones`
-  by a hash of the title (`Media.tonesFor`), or WhatsApp's greens for a
+  by a hash of the title (`Media.tonesFor`), and the notch's art circle the
+  first two as a gradient behind the note; or WhatsApp's greens for a
   voice note (read from the logo, they'd be half white). `CoverTones`
   waits `Theme.coverWait` first: a browser sends the title before the
   picture, and a colour set would flash by on every video.

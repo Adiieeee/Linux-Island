@@ -384,6 +384,7 @@ Item {
 
         // ── album art, round ──
         MediaPart {
+            id: artPart
             x: root.ear + root.inset + Theme.artNudge
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: -Theme.artLift
@@ -394,6 +395,56 @@ Item {
                 anchors.fill: parent
                 radius: width / 2
                 color: Theme.surfaceHigh
+            }
+
+            // no cover (a file in Haruna): the media card's colours for that
+            // title behind the note, where it was plain grey. the gradient
+            // runs from corner to corner: a turned circle is still a circle.
+            // it comes in after Theme.coverWait, as the card's colours do,
+            // so it doesn't flash before a browser's cover
+            readonly property bool bare: root.artUrl === "" || artImg.status === Image.Error
+            readonly property var tones: Media.tonesFor(root.player)
+
+            Rectangle {
+                id: bareArt
+                property color from: artPart.tones[0] ?? Theme.surfaceHigh
+                property color to: artPart.tones[1] ?? Theme.surfaceHigh
+
+                anchors.fill: parent
+                radius: width / 2
+                rotation: -45
+                opacity: artPart.bare && root.media ? 1 : 0
+                gradient: Gradient {
+                    GradientStop {
+                        position: 0
+                        color: bareArt.from
+                    }
+                    GradientStop {
+                        position: 1
+                        color: bareArt.to
+                    }
+                }
+
+                Behavior on opacity {
+                    SequentialAnimation {
+                        PauseAnimation {
+                            duration: Theme.coverWait
+                        }
+                        NumberAnimation {
+                            duration: Theme.durLong
+                        }
+                    }
+                }
+                Behavior on from {
+                    ColorAnimation {
+                        duration: Theme.durLong
+                    }
+                }
+                Behavior on to {
+                    ColorAnimation {
+                        duration: Theme.durLong
+                    }
+                }
             }
 
             // clip leaves it square; ShadowedImage really rounds it
@@ -411,7 +462,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                visible: root.artUrl === "" || artImg.status === Image.Error
+                visible: artPart.bare
                 text: Icons.music
                 color: Theme.fgDim
                 font.family: Theme.fontIcons
