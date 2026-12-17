@@ -9,6 +9,7 @@ import "."
 // - "beamed": two eighth notes joined by one beam (♫), a song without lyrics
 // - "video": a play tile, a rounded rectangle with the play triangle cut
 //   out (a browser video: YouTube and the like), in white like the notes
+// - "player": the same triangle cut out of a disc, any other player (Haruna)
 // drawn rather than typed: Material Symbols only has music_note, and how ♪
 // and ♫ look as text depends on the system font (the Windhawk island this
 // follows draws its ♫ for the same reason: Segoe UI gives it a double beam,
@@ -24,7 +25,7 @@ Shape {
     property color color: Theme.fg
 
     implicitHeight: shp.size
-    implicitWidth: Math.ceil(shp.size * (shp.kind === "beamed" ? 1.03 : shp.kind === "video" ? 1.42 : 0.83))
+    implicitWidth: Math.ceil(shp.size * (shp.kind === "beamed" ? 1.03 : shp.kind === "video" ? 1.42 : shp.kind === "player" ? 1 : 0.83))
 
     preferredRendererType: Shape.CurveRenderer
 
@@ -50,6 +51,11 @@ Shape {
             const w = 1.42 * h, r = 0.3 * h;
             const cx = w / 2 + 0.04 * h, cy = h / 2, a = 0.21 * h;
             return `M ${r} 0 L ${w - r} 0 Q ${w} 0 ${w} ${r} L ${w} ${h - r} Q ${w} ${h} ${w - r} ${h} L ${r} ${h} Q 0 ${h} 0 ${h - r} L 0 ${r} Q 0 0 ${r} 0 Z ` + `M ${cx - a} ${cy - 1.15 * a} L ${cx - a} ${cy + 1.15 * a} L ${cx + 1.25 * a} ${cy} Z`;
+        }
+        if (shp.kind === "player") {
+            // wound like the tile: the disc clockwise, the triangle against it
+            const r = h / 2, cx = r + 0.01 * h, a = 0.2 * h;
+            return `M 0 ${r} A ${r} ${r} 0 1 1 ${h} ${r} A ${r} ${r} 0 1 1 0 ${r} Z ` + `M ${cx - a} ${r - 1.15 * a} L ${cx - a} ${r + 1.15 * a} L ${cx + 1.25 * a} ${r} Z`;
         }
         // the stem rises from the head's right edge
         const stem = 0.085 * h, attach = 0.225 * h;

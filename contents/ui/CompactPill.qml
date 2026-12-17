@@ -45,6 +45,9 @@ Item {
     // shows ♪ or ♫, since a video without lyrics isn't "a song without
     // lyrics". not Google Drive's audio player, a browser playing a song
     readonly property bool video: Media.isBrowser(root.player) && !Media.isDrive(root.player)
+    // any other player than Spotify or a browser (Haruna, VLC, ...): a play
+    // disc in the same places. it may play a film or a song, and doesn't say
+    readonly property bool other: !Media.isSpotify(root.player) && !Media.isBrowser(root.player)
     // a player with no title isn't playing a song either: a WhatsApp voice
     // note (ZapZap announces itself as a player, with an empty title). the
     // date stays, between the art and the waveform
@@ -86,8 +89,9 @@ Item {
     // notes (♫). "blank": still looking the lyrics up (usually hidden by the
     // peek). the notes follow the Windhawk island this is modelled on.
     // "video": a browser video (YouTube) when no line is sung, a play tile
-    // in place of ♪, ♫ or the blank. a player with no title (a voice note)
-    // shows the date.
+    // in place of ♪, ♫ or the blank. "player": the same for any player but
+    // Spotify and a browser (Haruna), a play disc. a player with no title (a
+    // voice note) shows the date.
     // pausing changes nothing here: the playhead stops, so Lyrics.wide and
     // the line on show stay as they are, and the waveform resting dim says
     // it's paused
@@ -104,6 +108,8 @@ Item {
             return "lyric";
         if (root.video)
             return "video";
+        if (root.other)
+            return "player";
         if (Lyrics.status === "found")
             return "gap";
         if (Lyrics.status === "loading")
@@ -499,6 +505,15 @@ Item {
                 NoteGlyph {
                     anchors.centerIn: parent
                     kind: "video"
+                }
+            }
+
+            Layer {
+                on: root.mode === "player"
+
+                NoteGlyph {
+                    anchors.centerIn: parent
+                    kind: "player"
                 }
             }
 

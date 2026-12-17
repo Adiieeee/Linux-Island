@@ -94,8 +94,7 @@ QtObject {
     }
 
     function rank(p): int {
-        const app = String(p?.desktopEntry ?? "").toLowerCase();
-        if (app.indexOf("spotify") >= 0)
+        if (root.isSpotify(p))
             return 0;
         if (root.isBrowser(p))
             return 1;
@@ -112,6 +111,10 @@ QtObject {
     // is always on screen, so they're ready before the control center opens
     property var cardTones: []
     readonly property bool canStep: root.players.length > 1
+
+    function isSpotify(player): bool {
+        return String(player?.desktopEntry ?? "").toLowerCase().indexOf("spotify") >= 0;
+    }
 
     // a web browser's player: YouTube and every other site. Plasma's MPRIS
     // module doesn't give QML the page's address (xesam:url), so this goes

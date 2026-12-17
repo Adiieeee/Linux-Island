@@ -154,6 +154,9 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   "a song without lyrics". It showed the short date until 2026-12; the
   user didn't like a date there. Drive's audio player is a browser too but
   plays a song, so it gets ♫.
+- **Any other player than Spotify shows a play disc** (kind `"player"`) in
+  the same places: Haruna, VLC and the like play films as well as songs, and
+  MPRIS doesn't say which. Tagged songs still get their lyric lines.
 - **Previous / next** are disabled until the player reports the new track
   (0.4–1.5 s; YouTube via Plasma Integration takes ~0.9 s), and greyed out
   when `canGoPrevious`/`canGoNext` is false (YouTube outside a playlist).
