@@ -214,8 +214,8 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   with the corners painted over in the island's colour, which shows as dark
   squares on the glass (experiment-ui2). Blur (`MultiEffect`,
   `layer.enabled`) crashes plasmashell, and stacked circles showed rings.
-  Opacity curve `1 - e^(-1.15·(1-t²))`. Blobs are 1.4× the card's width,
-  move by their centre (invisible `Mancha` items carry it). Type the
+  Opacity curve `1 - e^(-1.15·(1-t²))`. Blobs are 0.8× the card's width
+  (the top one 0.6×), move by their centre (invisible `Mancha` items carry it). Type the
   `Blob`'s `mancha` as `Item`: as the inline component `Mancha` the
   assignment fails at run time.
 - **The blobs swing by a phase, not by an animation on x/y.** Each
