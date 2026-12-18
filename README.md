@@ -42,9 +42,10 @@ below it.
 - A media card in the cover's colours (its own for a file without a cover),
   with a seek bar, shuffle and repeat, and arrows to switch between players. A title too long for it slides
   slowly back and forth.
-- Wi-Fi and Bluetooth, with panels to pick a network or a device. A Wi-Fi
-  network without internet gets a "!". Nearby Bluetooth devices without a
-  name stay hidden behind **Show all**, as in KDE.
+- Wi-Fi and Bluetooth, with panels to pick a network or a device. The
+  Wi-Fi list is NetworkManager's own, there at once; ↻ asks for a fresh
+  scan. A Wi-Fi network without internet gets a "!". Nearby Bluetooth
+  devices without a name stay hidden behind **Show all**, as in KDE.
 - Volume and brightness sliders, with a per-device dropdown. Volume goes up
   to 150%.
 - CPU, RAM and GPU meters.

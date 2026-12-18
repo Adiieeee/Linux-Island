@@ -201,6 +201,8 @@ QtObject {
     // following a live value (the waveform's audio level): just enough to
     // smooth the steps between samples
     readonly property int durTick: 70
+    // one turn of a busy spinner (a network connecting, a Wi-Fi scan)
+    readonly property int spinMs: 1100
     // text too long for its space waits this long before sliding, so its
     // start can be read (MarqueeText)
     readonly property int marqueeHold: 700

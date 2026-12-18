@@ -131,7 +131,59 @@ Item {
                     font.letterSpacing: Theme.labelSpacing
                 }
 
+                // Wi-Fi: ask NetworkManager for a fresh scan. the list is
+                // NetworkManager's as it stands (from its own scans, at most
+                // about 2 min old), so this is the only scan the island makes
                 Rectangle {
+                    anchors.right: closeBtn.left
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 26
+                    height: 26
+                    radius: height / 2
+                    visible: popup.mode === "wifi" && popup.enabled && popup.wifi !== null
+                    color: refreshMa.containsMouse ? Theme.surfaceHigh : Theme.surfaceAlt
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: Theme.durShort
+                        }
+                    }
+
+                    // square, so it turns about the glyph's centre
+                    Text {
+                        anchors.centerIn: parent
+                        width: 16
+                        height: 16
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: "refresh"
+                        color: refreshMa.containsMouse || (popup.wifi?.refreshing ?? false) ? Theme.fg : Theme.fgDim
+                        font.family: Theme.fontIcons
+                        font.pixelSize: 15
+
+                        // turns while it scans, and ends its turn upright
+                        RotationAnimator on rotation {
+                            running: popup.wifi?.refreshing ?? false
+                            loops: Animation.Infinite
+                            alwaysRunToEnd: true
+                            from: 0
+                            to: 360
+                            duration: Theme.spinMs
+                        }
+                    }
+
+                    MouseArea {
+                        id: refreshMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: popup.wifi?.scan()
+                    }
+                }
+
+                Rectangle {
+                    id: closeBtn
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: 26
@@ -473,7 +525,7 @@ Item {
                                     loops: Animation.Infinite
                                     from: 0
                                     to: 360
-                                    duration: 1100
+                                    duration: Theme.spinMs
                                 }
 
                                 Rectangle {
@@ -768,7 +820,9 @@ Item {
                                     horizontalAlignment: Text.AlignHCenter
                                     topPadding: 12
                                     bottomPadding: 12
-                                    text: Cfg.t("Buscando…")
+                                    // Wi-Fi searches only while a scan asked
+                                    // for runs; Bluetooth's list is a scan
+                                    text: popup.mode === "wifi" && !(popup.wifi?.refreshing ?? false) ? Cfg.t("No se encontraron redes") : Cfg.t("Buscando…")
                                     color: Theme.fgDim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.bodySmall

@@ -538,6 +538,14 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   model stays listed for `graceMs` (10 s), as it was but not in use. A
   burst of changes makes one rebuild (150 ms), and the cards are only
   rebuilt when the list's JSON changed.
+- **The refresh button is the island's only scan** (`WifiList.scan()`,
+  the Handler's `requestScan`). It turns from the click until the scan's
+  networks come in as a burst of new rows (600 ms after the last), or 8 s
+  for a scan that finds nothing new. The Handler's `scanning` is no help:
+  it's true only while the request is sent. The Handler holds back a
+  request made within 10 s of the last scan and sends it later. With the
+  list empty, "Searching…" shows only during such a scan, otherwise "No
+  networks found".
 - Actions: a saved network connects and disconnects through the
   `Handler`, as in KDE's applet. Its failure is read from the model: the
   row went activating, then back to deactivated (plus the Handler's

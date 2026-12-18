@@ -36,9 +36,22 @@ Item {
     property var seen: ({})
     property string lastJson: ""
 
+    // a scan asked for with scan() (the panel's refresh button): from the
+    // click until the networks it found come in, at most scanCap. the
+    // Handler's own `scanning` is true only while the request is sent, not
+    // while the radio scans
+    property bool refreshing: false
+    property double refreshedAt: 0
+
     PlasmaNM.NetworkModel {
         id: nm
-        onRowsInserted: root.changed()
+        onRowsInserted: {
+            root.changed();
+            // the scan's networks arrive as one burst of rows; rows that
+            // come in right after the click are from before it
+            if (root.refreshing && Date.now() - root.refreshedAt > 500)
+                scanSettle.restart();
+        }
         onRowsRemoved: root.changed()
         onDataChanged: root.changed()
         onModelReset: root.changed()
@@ -73,6 +86,23 @@ Item {
         id: giveUp
         interval: 30000
         onTriggered: root.settle(false)
+    }
+
+    // the scan's burst of new rows is over
+    Timer {
+        id: scanSettle
+        interval: 600
+        onTriggered: root.refreshing = false
+    }
+
+    // a scan takes 2 to 4 s. one that finds nothing new adds no rows, so
+    // nothing else would end it. the Handler holds back a request made
+    // within 10 s of the last scan and sends it later: then the list is
+    // fresh already, and the late scan's networks come in quietly
+    Timer {
+        id: scanCap
+        interval: 8000
+        onTriggered: root.refreshing = false
     }
 
     function changed(): void {
@@ -189,6 +219,16 @@ Item {
     function disconnect(net): void {
         if (net && net.connPath)
             handler.deactivateConnection(net.connPath, net.devPath);
+    }
+
+    // the island's only scan, and only on a click: NetworkManager's own
+    // scans keep the list otherwise
+    function scan(): void {
+        root.refreshing = true;
+        root.refreshedAt = Date.now();
+        scanSettle.stop();
+        scanCap.restart();
+        handler.requestScan();
     }
 
     Component.onCompleted: root.rebuild()

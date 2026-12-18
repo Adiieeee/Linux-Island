@@ -107,6 +107,7 @@ QtObject {
             "Emparejando…": ["Emparejando…", "Pairing…"],
             "No se pudo conectar": ["No se pudo conectar", "Couldn't connect"],
             "Buscando…": ["Buscando…", "Searching…"],
+            "No se encontraron redes": ["No se encontraron redes", "No networks found"],
             "Desconocido": ["Desconocido", "Unknown"],
             "Imagen copiada": ["Imagen copiada", "Image copied"],
             "Enchufado": ["Enchufado", "Plugged in"],
