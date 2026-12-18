@@ -45,7 +45,7 @@ below it.
 - Wi-Fi and Bluetooth, with panels to pick a network or a device. The
   Wi-Fi list is NetworkManager's own, there at once, with each network's
   signal in four steps (the connected one's on the toggle too); ↻ asks for a fresh scan. A Wi-Fi network without internet gets a "!". Bluetooth lists your
-  paired devices, as in KDE, with a connected one's battery; **Add device** opens KDE's pairing wizard.
+  paired devices, as in KDE, each with its type's icon and a connected one's battery; **Add device** opens KDE's pairing wizard.
 - Volume and brightness sliders, with a per-device dropdown. Volume goes up
   to 150%.
 - CPU, RAM and GPU meters.

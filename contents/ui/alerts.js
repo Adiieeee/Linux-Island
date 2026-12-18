@@ -17,22 +17,30 @@ function preview(text) {
 }
 
 // a Bluetooth device's freedesktop icon name (BluezQt's Device.icon:
-// "audio-headphones", "input-mouse", "phone"...) as a Material Symbols name
-function bluetoothIcon(iconName) {
+// "audio-headset", "input-gaming", "phone"...) as a Material Symbols name,
+// or fallback for a type it doesn't know. the connect alert and the
+// Bluetooth panel (ConnPanel) both draw it. bluez can't tell earbuds from
+// a headset (both "audio-headset"), so both are headphones; "audio-card"
+// is its name for any other audio device, mostly speakers
+function bluetoothIcon(iconName, fallback) {
     var name = String(iconName || "");
-    if (/headset|headphone|audio|speaker/.test(name))
+    if (/headset|headphone/.test(name))
         return "headphones";
+    if (/speaker|audio-card/.test(name))
+        return "speaker";
     if (/mouse/.test(name))
         return "mouse";
     if (/keyboard/.test(name))
         return "keyboard";
     if (/joystick|gaming|gamepad|joypad/.test(name))
-        return "sports_esports";
+        return "stadia_controller";
     if (/phone/.test(name))
         return "smartphone";
     if (/computer|laptop/.test(name))
         return "computer";
-    return "bluetooth_connected";
+    if (/watch/.test(name))
+        return "watch";
+    return fallback || "bluetooth_connected";
 }
 
 // the battery levels that alert on the way down, highest first

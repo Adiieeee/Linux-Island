@@ -1,6 +1,7 @@
 import QtQuick
 import org.kde.bluezqt as BluezQt
 import "."
+import "alerts.js" as AlertsLib
 
 // panel de red / bluetooth: interruptor arriba, lista arrastrable abajo
 // tres secciones: conectado, conocido (guardado o emparejado), cerca
@@ -377,13 +378,14 @@ Item {
                 readonly property int bars: Theme.signalBars(item?.signal ?? 0)
                 readonly property bool noInternet: popup.mode === "wifi" && isConnected && Net.noInternet
 
-                // Bluetooth: a connected device's battery when it reports
-                // one, -1 otherwise. from BluezQt, live, as the connect alert
-                // (Alerts) and KDE's applet read it. the device is BluezQt's;
-                // reading Manager.devices makes this look again when a
-                // device comes or goes
-                readonly property QtObject btDevice: popup.mode === "bt" && isConnected && BluezQt.Manager.devices.length >= 0 ? BluezQt.Manager.deviceForAddress(item?.mac ?? "") : null
-                readonly property int battery: btDevice && btDevice.battery ? btDevice.battery.percentage : -1
+                // Bluetooth: the device as BluezQt knows it, live, as the
+                // connect alert (Alerts) and KDE's applet read it: its type
+                // for the icon, and a connected one's battery when it reports
+                // one (-1 otherwise). the device is BluezQt's; reading
+                // Manager.devices makes this look again when a device comes
+                // or goes
+                readonly property QtObject btDevice: popup.mode === "bt" && BluezQt.Manager.devices.length >= 0 ? BluezQt.Manager.deviceForAddress(item?.mac ?? "") : null
+                readonly property int battery: isConnected && btDevice && btDevice.battery ? btDevice.battery.percentage : -1
 
                 // fila desplegada con clic derecho
                 readonly property bool abierto: popup.detail !== "" && popup.detail === ident
@@ -514,16 +516,8 @@ Item {
                                     // the arcs lit for its signal, or the waves
                                     // with "!" for a connected one without internet
                                     return cr.noInternet ? "android_wifi_4_bar_alert" : Icons.wifiSteps[cr.bars];
-                                const n = (cr.item?.name ?? "").toLowerCase();
-                                if (n.includes("head") || n.includes("buds") || n.includes("audio"))
-                                    return "headphones";
-                                if (n.includes("phone"))
-                                    return "call";
-                                if (n.includes("keyboard") || n.includes("teclado"))
-                                    return "keyboard";
-                                if (n.includes("mouse"))
-                                    return "mouse";
-                                return "bluetooth";
+                                // its type from bluez, not guessed from its name
+                                return AlertsLib.bluetoothIcon(cr.btDevice ? cr.btDevice.icon : "", "bluetooth");
                             }
                             color: cr.didFail ? Theme.alert : cr.isConnected ? Theme.invertedFg : Theme.fgDim
                             font.family: Theme.fontIcons

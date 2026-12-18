@@ -686,6 +686,14 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   `Manager.devices`, since `deviceForAddress` alone wouldn't look again
   when a device comes or goes. Words only, "Connected, 40% battery" (the
   user's choice: no battery icon); red at 15 % and under.
+- A Bluetooth device's icon comes from its type as bluez reports it
+  (BluezQt `Device.icon`, from the device's class: "audio-headset",
+  "input-gaming"...), through `AlertsLib.bluetoothIcon`, the same mapping
+  as the connect alert. It used to be guessed from the name, so
+  "soundcore R50i NC" and "Wireless Controller" both got the plain
+  Bluetooth icon. bluez can't tell earbuds from a headset (both are a
+  "wearable headset"), so both show headphones; a type it doesn't know
+  keeps the Bluetooth icon in the panel.
 - The control center's Bluetooth toggle names the connected device, or
   reads "x devices connected" from two on. It used to name only the first
   of `bluetoothctl devices Connected`, in bluez's order rather than the
