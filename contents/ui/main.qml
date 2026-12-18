@@ -467,6 +467,23 @@ PlasmoidItem {
         root.expanded = true;
     }
 
+    // a click on the timer's capsule on the panel: the control center
+    // opens straight on the timer's panel (pause, +1 min, cancel). not
+    // over a game, where opening it would send the game behind the panel.
+    // the popup is made on its first opening, so it may not be there yet
+    function openTimer() {
+        if (gameNotch.visible)
+            return;
+        if (!root.expanded) {
+            root.rememberKeyboardOwner();
+            root.expanded = true;
+        }
+        if (root.fullRepresentationItem)
+            root.fullRepresentationItem.openOverlay("timer");
+        else
+            Qt.callLater(() => root.fullRepresentationItem?.openOverlay("timer"));
+    }
+
     // ── a notification's app ──
     // a notification was clicked in the control center: it closes, and a
     // moment later the app's window comes forward (Windows.pick: by its
@@ -499,10 +516,11 @@ PlasmoidItem {
     }
 
     // the control center closes on its own once the pointer has been off
-    // the panel's notch and the popup for Theme.hoverCloseDelay
+    // the panel's notch, the timer's capsule and the popup for
+    // Theme.hoverCloseDelay
     Timer {
         interval: Theme.hoverCloseDelay
-        running: root.expanded && !(root.compactRepresentationItem?.notchHovered ?? false) && !(root.fullRepresentationItem?.engaged ?? false)
+        running: root.expanded && !(root.compactRepresentationItem?.notchHovered ?? false) && !(root.compactRepresentationItem?.timerHovered ?? false) && !(root.fullRepresentationItem?.engaged ?? false)
         onTriggered: root.expanded = false
     }
 
@@ -557,6 +575,7 @@ PlasmoidItem {
 
         // read by the close timer above
         readonly property bool notchHovered: compactPill.notchHovered
+        readonly property bool timerHovered: compactPill.timerHovered
 
         // the island's screen, for refreshGame() (and, later, the floating
         // notch's window): its rect in the virtual desktop's logical
@@ -613,6 +632,7 @@ PlasmoidItem {
             horizontal: compact.horizontal
             bottomEdge: Plasmoid.location === PlasmaCore.Types.BottomEdge
             onOpenRequested: root.openFromNotch()
+            onTimerRequested: root.openTimer()
             asleep: gameNotch.visible
         }
     }

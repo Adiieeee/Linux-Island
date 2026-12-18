@@ -28,6 +28,13 @@ Item {
     // the pointer entered the notch (not the sides): main.qml opens the
     // popup (only opens, never closes)
     signal openRequested
+    // the timer's capsule was clicked: main.qml opens the control center
+    // on the timer's panel
+    signal timerRequested
+    // the pointer is on the timer's capsule: main.qml keeps the control
+    // center open as it does over the notch, or the click that opened it
+    // would see it close again at once
+    readonly property bool timerHovered: timerMa.containsMouse
     // the pointer is on the notch: main.qml keeps the control center open
     readonly property bool notchHovered: notchMa.containsMouse
 
@@ -322,6 +329,19 @@ Item {
         anchors.left: clock.right
         anchors.leftMargin: Theme.timerGap
         anchors.verticalCenter: clock.verticalCenter
+    }
+
+    // a click on it opens the control center on the timer's panel. the
+    // bar's whole height takes the click, not only the thin capsule
+    MouseArea {
+        id: timerMa
+        visible: timerPill.visible
+        x: timerPill.x - Theme.timerGap / 2
+        width: timerPill.width + Theme.timerGap
+        height: root.height
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.timerRequested()
     }
 
     // art and waveform come in and out together with the width

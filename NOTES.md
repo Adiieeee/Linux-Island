@@ -384,6 +384,13 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   (`ratio`, `CompactPill.sizeRatio`), its digits the clock's size. It was
   fixed at 20 px with 12 px digits, so on a 30 px bar its digits were
   bigger than the clock's 11.
+- A click on the capsule opens the control center straight on the timer's
+  panel (`openTimer()` in main.qml). Its `MouseArea` covers the bar's
+  height, not only the thin capsule. The close timer counts the pointer on
+  the capsule as on the notch (`timerHovered`): `hoverCloseDelay` is 50 ms,
+  so without it the popup closed again right after the click. The popup
+  is made on its first opening, so `openOverlay` waits a tick
+  (`Qt.callLater`) when it isn't there yet.
 - Tried and dropped by the user: a ring in the waveform's place, the
   notch's own edge as the progress, and the capsule inside the notch
   (in the waveform's place, the notch widened on both sides to keep the

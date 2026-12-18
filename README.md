@@ -17,7 +17,7 @@ below it.
   waveform while music plays. A new song shows its title and artist for a
   few seconds. With nothing playing, the notch shows today's date.
 - A running timer right of the clock: its time left in a capsule whose
-  outline empties as it runs.
+  outline empties as it runs. Click it to open the timer's controls.
 - A thin line along the notch's edge while files copy or download.
 - Desktop dots on the left (click or scroll to switch desktop) and a
   24-hour clock on the right.
