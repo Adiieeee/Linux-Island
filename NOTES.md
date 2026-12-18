@@ -546,6 +546,14 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   request made within 10 s of the last scan and sends it later. With the
   list empty, "Searching…" shows only during such a scan, otherwise "No
   networks found".
+- **Each network's signal is lit arcs over the dim full arcs** (`bars` in
+  `ConnRow`, rest at `Theme.signalRestAlpha`): none lit under 20 %, then
+  the dot, the dot and one arc, and all from 80 %. 20 and 80 are where
+  KDE's tray has its weakest and strongest steps, read off the model's
+  `ConnectionIcon` (`network-wireless-20` … `-100`, changing at
+  20/40/60/80). The font's locked arcs don't step (its 4-bar one is drawn
+  empty) and it has no `android_wifi_1_bar`/`_2_bar`, so a protected
+  network's lock is a badge on the disc's corner, in the card's colour.
 - Actions: a saved network connects and disconnects through the
   `Handler`, as in KDE's applet. Its failure is read from the model: the
   row went activating, then back to deactivated (plus the Handler's

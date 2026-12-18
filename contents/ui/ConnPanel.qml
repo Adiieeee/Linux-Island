@@ -359,6 +359,16 @@ Item {
                 readonly property bool isBusy: ident !== "" && (Net.connecting === ident || (popup.mode === "wifi" && ((item?.busy ?? false) || popup.wifi?.pending === ident)))
                 readonly property bool didFail: ident !== "" && (Net.failed === ident || (popup.mode === "wifi" && popup.wifi?.failed === ident))
 
+                // Wi-Fi: its signal in four steps of lit arcs. 0 = none lit
+                // (under 20 %), 1 = the dot, 2 = the dot and one arc, 3 = all
+                // (80 % and up). 20 and 80 are where KDE's tray has its
+                // weakest and strongest steps
+                readonly property int bars: {
+                    const s = item?.signal ?? 0;
+                    return s < 20 ? 0 : s < 50 ? 1 : s < 80 ? 2 : 3;
+                }
+                readonly property bool noInternet: popup.mode === "wifi" && isConnected && Net.noInternet
+
                 // fila desplegada con clic derecho
                 readonly property bool abierto: popup.detail !== "" && popup.detail === ident
 
@@ -469,6 +479,18 @@ Item {
                             }
                         }
 
+                        // Wi-Fi: all the arcs, dim, under the ones lit
+                        // (crIcon), so the steps read as "2 of 3" and the
+                        // weakest, with none lit, still shows its shape
+                        Text {
+                            anchors.centerIn: parent
+                            visible: popup.mode === "wifi" && !cr.isBusy && !cr.noInternet
+                            text: "wifi"
+                            color: Qt.alpha(crIcon.color, Theme.signalRestAlpha)
+                            font.family: Theme.fontIcons
+                            font.pixelSize: 19
+                        }
+
                         // icono normal de la fila
                         Text {
                             id: crIcon
@@ -476,9 +498,9 @@ Item {
                             visible: !cr.isBusy
                             text: {
                                 if (popup.mode === "wifi")
-                                    // the waves, with "!" for no internet, or with
-                                    // a lock for a protected network
-                                    return cr.isConnected ? (Net.noInternet ? "android_wifi_4_bar_alert" : "wifi") : (cr.item?.secure ?? false) ? "android_wifi_4_bar_lock" : "wifi";
+                                    // the arcs lit for its signal, or the waves
+                                    // with "!" for a connected one without internet
+                                    return cr.noInternet ? "android_wifi_4_bar_alert" : ["", "wifi_1_bar", "wifi_2_bar", "wifi"][cr.bars];
                                 const n = (cr.item?.name ?? "").toLowerCase();
                                 if (n.includes("head") || n.includes("buds") || n.includes("audio"))
                                     return "headphones";
@@ -537,6 +559,30 @@ Item {
                                     radius: 3
                                     color: Theme.fg
                                 }
+                            }
+                        }
+
+                        // a protected network's lock, on the disc's corner in
+                        // the card's colour, so it reads as cut out of it. the
+                        // font's own locked arcs don't step (its 4-bar one is
+                        // drawn empty). a connected row shows none, as before
+                        Rectangle {
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            anchors.rightMargin: -3
+                            anchors.bottomMargin: -3
+                            width: 15
+                            height: 15
+                            radius: width / 2
+                            color: cr.color
+                            visible: popup.mode === "wifi" && (cr.item?.secure ?? false) && !cr.isConnected
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "lock"
+                                color: cr.didFail ? Theme.alert : Theme.fgDim
+                                font.family: Theme.fontIcons
+                                font.pixelSize: 11
                             }
                         }
                     }

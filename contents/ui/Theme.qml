@@ -262,6 +262,10 @@ QtObject {
     // line (JobLine), the part gone or still to come: fainter than a progress
     // bar's rest, so the rest stands out on the black notch
     readonly property real notchTrackAlpha: 0.22
+    // a Wi-Fi network's signal arcs not lit (ConnPanel): the icon's colour
+    // at this opacity, so they read on the grey disc and on a connected
+    // row's white one alike
+    readonly property real signalRestAlpha: 0.3
     // the timer's capsule's outline (TimerPill)
     readonly property int edgeLine: 2
     // the timer's capsule on the panel, right of the clock: its height, the
