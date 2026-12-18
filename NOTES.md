@@ -686,6 +686,10 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   `Manager.devices`, since `deviceForAddress` alone wouldn't look again
   when a device comes or goes. Words only, "Connected, 40% battery" (the
   user's choice: no battery icon); red at 15 % and under.
+- The control center's Bluetooth toggle names the connected device, or
+  reads "x devices connected" from two on. It used to name only the first
+  of `bluetoothctl devices Connected`, in bluez's order rather than the
+  order they connected, so with two the other didn't show at all.
 - The Wi-Fi/Bluetooth panel has its scrollbar in the sheet's margin
   (`rightMargin: -8`): over the list it covered the cards' right edge.
 - Wi-Fi lists only networks in range, as KDE's applet does: "Current

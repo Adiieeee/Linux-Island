@@ -154,6 +154,9 @@ Row {
         readonly property bool on: Net.btEnabled
         // read on every network tick, not only with the Bluetooth panel open
         readonly property var connectedDevice: Net.btConnected.length > 0 ? Net.btConnected[0] : null
+        // two or more connected: "2 devices connected" in place of a name,
+        // since only one would fit and the rest wouldn't show at all
+        readonly property int connectedCount: Net.btConnected.length
 
         width: root.pillWidth
         height: 52
@@ -209,19 +212,49 @@ Row {
                 elide: Text.ElideRight
             }
 
-            Text {
+            Item {
                 width: parent.width
-                text: {
-                    if (!btPill.on)
-                        return Cfg.t("APAGADO");
-                    return btPill.connectedDevice?.name ?? Cfg.t("ENCENDIDO");
+                height: btSub.implicitHeight
+
+                Text {
+                    id: btSub
+                    width: parent.width
+                    visible: !btPill.on || btPill.connectedCount < 2
+                    text: {
+                        if (!btPill.on)
+                            return Cfg.t("APAGADO");
+                        return btPill.connectedDevice?.name ?? Cfg.t("ENCENDIDO");
+                    }
+                    color: btPill.on ? Theme.invertedFg : Theme.fgDim
+                    font.letterSpacing: Theme.labelSpacing
+                    font.family: Theme.font
+                    font.pixelSize: Theme.labelSize
+                    font.weight: Theme.labelWeight
+                    elide: Text.ElideRight
                 }
-                color: btPill.on ? Theme.invertedFg : Theme.fgDim
-                font.letterSpacing: Theme.labelSpacing
-                font.family: Theme.font
-                font.pixelSize: Theme.labelSize
-                font.weight: Theme.labelWeight
-                elide: Text.ElideRight
+
+                // the count in the numbers' font, the words in the label's
+                Row {
+                    visible: btPill.on && btPill.connectedCount >= 2
+
+                    Text {
+                        id: btCount
+                        text: btPill.connectedCount
+                        color: btSub.color
+                        font.family: Theme.fontDots
+                        font.features: Theme.numFeatures
+                        font.pixelSize: Theme.labelSize
+                        font.weight: Theme.labelWeight
+                    }
+
+                    Text {
+                        width: Math.min(implicitWidth, btSub.width - btCount.width)
+                        text: " " + Cfg.t("dispositivos conectados")
+                        color: btSub.color
+                        font: btSub.font
+                        elide: Text.ElideRight
+                    }
+                }
             }
         }
 

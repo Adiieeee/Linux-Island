@@ -106,6 +106,7 @@ QtObject {
             "Ningún dispositivo emparejado": ["Ningún dispositivo emparejado", "No paired devices"],
             "AÑADIR DISPOSITIVO": ["Añadir dispositivo", "Add device"],
             "de batería": ["de batería", "battery"],
+            "dispositivos conectados": ["dispositivos conectados", "devices connected"],
             "Desconocido": ["Desconocido", "Unknown"],
             "Imagen copiada": ["Imagen copiada", "Image copied"],
             "Enchufado": ["Enchufado", "Plugged in"],
