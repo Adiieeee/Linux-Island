@@ -37,8 +37,9 @@ QtObject {
     // so the card read "ON" next to a connected device until the panel had
     // been opened once
     property var btConnected: []
+    // paired devices only, as KDE's applet lists them: a new one pairs in
+    // KDE's wizard (ConnPanel.addDevice), so nothing here searches
     property var btKnown: []
-    property var btNearby: []
 
     // the control center is open (main.qml binds it to the popup): the
     // Wi-Fi and Bluetooth state is only read then. it's only shown there,
@@ -59,7 +60,7 @@ QtObject {
 
     readonly property string baseCmd: 'nmcli -t -f TYPE,STATE,CONNECTION device; echo ---; nmcli radio wifi; echo ---; bluetoothctl show | grep Powered; echo ---; bluetoothctl devices Connected; echo ---; nmcli networking connectivity; echo ---; nmcli -t -f IN-USE,SIGNAL device wifi list --rescan no'
 
-    readonly property string btListCmd: 'bluetoothctl devices Paired; echo ---; bluetoothctl devices Connected; echo ---; bluetoothctl devices'
+    readonly property string btListCmd: 'bluetoothctl devices Paired; echo ---; bluetoothctl devices Connected'
 
     readonly property P5Support.DataSource source: P5Support.DataSource {
         engine: "executable"
@@ -105,7 +106,7 @@ QtObject {
 
     function readBtList(text) {
         const parts = text.split("---");
-        if (parts.length < 3)
+        if (parts.length < 2)
             return;
 
         const on = {};
@@ -114,10 +115,8 @@ QtObject {
             on[d.mac] = true;
         root.btConnected = connectedNow;
 
-        const paired = {};
         const known = [];
         for (const d of root.parseDevices(parts[0])) {
-            paired[d.mac] = true;
             known.push({
                 mac: d.mac,
                 name: d.name,
@@ -125,7 +124,6 @@ QtObject {
             });
         }
         root.btKnown = known;
-        root.btNearby = root.parseDevices(parts[2]).filter(d => !paired[d.mac]);
     }
 
     function parseDevices(text) {
@@ -136,19 +134,10 @@ QtObject {
                 list.push({
                     mac: m[1],
                     name: m[2],
-                    named: !root.isUnnamed(m[1], m[2]),
                     connected: false
                 });
         }
         return list;
-    }
-
-    // bluez names a device that never sent its name after its address, with
-    // dashes (AA-BB-CC-DD-EE-FF): mostly beacons, other people's phones and
-    // watches. KDE's pairing wizard hides these unless "Show unnamed devices"
-    // is ticked, and the Bluetooth panel does the same with its "show all"
-    function isUnnamed(mac, name) {
-        return name === "" || name.replace(/-/g, ":").toUpperCase() === mac.toUpperCase();
     }
 
     function refreshLists() {
@@ -255,19 +244,8 @@ QtObject {
         Exec.run(`bluetoothctl disconnect ${mac}`);
     }
 
-    // emparejar y conectar de una, recién emparejado no queda conectado solo
-    function pairBt(mac) {
-        root.attempt(mac, `bluetoothctl --timeout 25 pair ${mac} && bluetoothctl trust ${mac} && bluetoothctl connect ${mac}`);
-    }
-
     function forgetBt(mac) {
         Exec.run(`bluetoothctl remove ${mac}`);
-    }
-
-    // buscar dispositivos solo con el panel de bluetooth abierto
-    function scanBt(on) {
-        if (on)
-            Exec.run('bluetoothctl --timeout 20 scan on >/dev/null 2>&1 &');
     }
 
     readonly property Timer tick: Timer {

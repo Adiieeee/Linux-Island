@@ -33,9 +33,9 @@ Item {
     readonly property real listMax: {
         if (popup.maxHeight <= 0)
             return 250;
-        // the rest of the column: title bar, switch card, the "show all"
+        // the rest of the column: title bar, switch card, the "add device"
         // button, the spacing between them, and implicitHeight's 4
-        const rest = titleBar.height + switchCard.height + 2 * col.spacing + (allBox.visible ? allBox.height + col.spacing : 0) + 4;
+        const rest = titleBar.height + switchCard.height + 2 * col.spacing + (addBox.visible ? addBox.height + col.spacing : 0) + 4;
         return Math.max(250, popup.maxHeight - rest);
     }
 
@@ -63,20 +63,34 @@ Item {
     // network ever joined, most of them nowhere near
     readonly property var known: mode === "wifi" ? [] : Net.btKnown.filter(d => !d.connected)
 
+    // Bluetooth lists only paired devices, as KDE's applet does: nothing
+    // nearby, so nothing to search for when it opens. a new device pairs
+    // in KDE's wizard (addDevice)
     readonly property var nearby: {
-        if (mode === "wifi") {
-            const cerca = popup.wifiNets.filter(n => !n.connected);
-            // saved ones first, each group strongest first (WifiList's order)
-            return cerca.filter(n => n.saved).concat(cerca.filter(n => !n.saved));
-        }
-        const named = Net.btNearby.filter(d => d.named);
-        return popup.showAll ? named.concat(Net.btNearby.filter(d => !d.named)) : named;
+        if (mode !== "wifi")
+            return [];
+        const cerca = popup.wifiNets.filter(n => !n.connected);
+        // saved ones first, each group strongest first (WifiList's order)
+        return cerca.filter(n => n.saved).concat(cerca.filter(n => !n.saved));
     }
 
-    // Bluetooth: nearby devices without a name stay hidden until "show all"
-    // is clicked, like KDE's "Show unnamed devices". it resets with the panel
-    property bool showAll: false
-    readonly property int unnamedCount: mode === "bt" ? Net.btNearby.filter(d => !d.named).length : 0
+    // KDE's pairing wizard (PairWizard.qml), loaded only on the click. the
+    // control center closes for it, as for KDE's Wi-Fi password dialog: a
+    // popup above normal windows, it would cover the wizard
+    Loader {
+        id: wizardLoader
+        active: false
+        source: "PairWizard.qml"
+    }
+
+    function addDevice(): void {
+        wizardLoader.active = true;
+        if (wizardLoader.item)
+            wizardLoader.item.open();
+        else
+            Exec.run("bluedevil-wizard");
+        popup.handedOff();
+    }
 
     // fila abierta con clic derecho, una sola a la vez
     property string detail: ""
@@ -93,7 +107,6 @@ Item {
     Component.onCompleted: {
         if (popup.mode === "bt") {
             Net.btWatchers++;
-            Net.scanBt(true);
             Net.refreshLists();
         }
     }
@@ -397,10 +410,7 @@ Item {
                         return;
                     }
 
-                    if (cr.isKnown)
-                        Net.connectBt(it.mac);
-                    else
-                        Net.pairBt(it.mac);
+                    Net.connectBt(it.mac);
                 }
 
                 function desconectar(): void {
@@ -603,7 +613,7 @@ Item {
                             width: parent.width
                             text: {
                                 if (cr.isBusy)
-                                    return popup.mode === "wifi" || cr.isKnown ? Cfg.t("Conectando…") : Cfg.t("Emparejando…");
+                                    return Cfg.t("Conectando…");
                                 if (cr.didFail)
                                     return Cfg.t("No se pudo conectar");
                                 if (cr.isConnected)
@@ -612,7 +622,7 @@ Item {
                                     return Cfg.t("Guardado");
                                 // under Available a Wi-Fi network needs no
                                 // "Available": its name alone, centred
-                                return popup.mode === "wifi" ? "" : Cfg.t("Disponible");
+                                return "";
                             }
                             visible: text !== ""
                             color: cr.didFail ? Theme.alert : cr.isConnected ? Theme.fg : Theme.fgVariant
@@ -829,13 +839,27 @@ Item {
                             }
                         }
 
-                        // ── cerca ──
+                        // Bluetooth with no paired device yet
+                        Text {
+                            width: parent.width
+                            visible: popup.mode === "bt" && popup.connectedList.length === 0 && popup.known.length === 0
+                            horizontalAlignment: Text.AlignHCenter
+                            topPadding: 12
+                            bottomPadding: 12
+                            text: Cfg.t("Ningún dispositivo emparejado")
+                            color: Theme.fgDim
+                            font.family: Theme.font
+                            font.pixelSize: Theme.bodySmall
+                        }
+
+                        // ── cerca ── (Wi-Fi only)
                         Column {
                             width: parent.width
                             spacing: 8
+                            visible: popup.mode === "wifi"
 
                             SectionLabel {
-                                text: popup.mode === "wifi" ? Cfg.t("DISPONIBLES") : Cfg.t("DISPOSITIVOS CERCANOS")
+                                text: Cfg.t("DISPONIBLES")
                             }
 
                             Column {
@@ -861,9 +885,8 @@ Item {
                                     horizontalAlignment: Text.AlignHCenter
                                     topPadding: 12
                                     bottomPadding: 12
-                                    // Wi-Fi searches only while a scan asked
-                                    // for runs; Bluetooth's list is a scan
-                                    text: popup.mode === "wifi" && !(popup.wifi?.refreshing ?? false) ? Cfg.t("No se encontraron redes") : Cfg.t("Buscando…")
+                                    // it searches only while a scan asked for runs
+                                    text: (popup.wifi?.refreshing ?? false) ? Cfg.t("Buscando…") : Cfg.t("No se encontraron redes")
                                     color: Theme.fgDim
                                     font.family: Theme.font
                                     font.pixelSize: Theme.bodySmall
@@ -895,24 +918,24 @@ Item {
                 }
             }
 
-            // ── show all (Bluetooth) ──
-            // KDE's "Show unnamed devices" as a button of its own, under the
-            // list rather than at its end, so it shows without scrolling.
-            // outlined, so it doesn't read as one more device. its Item adds
-            // 6 px to the column's 10 over it
+            // ── add device (Bluetooth) ──
+            // KDE's "Pair Device…": opens KDE's wizard, which searches and
+            // pairs. under the list rather than at its end, so it shows
+            // without scrolling. outlined, so it doesn't read as one more
+            // device. its Item adds 6 px to the column's 10 over it
             Item {
-                id: allBox
+                id: addBox
                 width: parent.width
-                height: allBtn.height + 6
-                visible: popup.enabled && popup.unnamedCount > 0
+                height: addBtn.height + 6
+                visible: popup.mode === "bt" && popup.enabled
 
                 Rectangle {
-                    id: allBtn
+                    id: addBtn
                     anchors.bottom: parent.bottom
                     width: parent.width
                     height: 42
                     radius: Theme.shapeLg
-                    color: Qt.alpha(Theme.fg, allMa.containsMouse ? Theme.stateHover : 0)
+                    color: Qt.alpha(Theme.fg, addMa.containsMouse ? Theme.stateHover : 0)
                     border.width: 1
                     border.color: Theme.outline
 
@@ -928,50 +951,29 @@ Item {
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: popup.showAll ? "visibility_off" : "visibility"
-                            color: allMa.containsMouse ? Theme.fg : Theme.fgDim
+                            text: "add"
+                            color: addMa.containsMouse ? Theme.fg : Theme.fgDim
                             font.family: Theme.fontIcons
                             font.pixelSize: 18
                         }
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: popup.showAll ? Cfg.t("OCULTAR SIN NOMBRE") : Cfg.t("MOSTRAR TODOS")
+                            text: Cfg.t("AÑADIR DISPOSITIVO")
                             color: Theme.fg
                             font.family: Theme.font
                             font.pixelSize: Theme.labelSize
                             font.weight: Theme.labelWeight
                             font.letterSpacing: Theme.labelSpacing
                         }
-
-                        // how many are hidden
-                        Rectangle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: !popup.showAll
-                            width: Math.max(height, countTxt.implicitWidth + 12)
-                            height: 20
-                            radius: height / 2
-                            color: Theme.surfaceHigh
-
-                            Text {
-                                id: countTxt
-                                anchors.centerIn: parent
-                                text: popup.unnamedCount
-                                color: Theme.fg
-                                font.family: Theme.fontDots
-                                font.features: Theme.numFeatures
-                                font.pixelSize: Theme.labelMedium
-                                font.weight: Font.Medium
-                            }
-                        }
                     }
 
                     MouseArea {
-                        id: allMa
+                        id: addMa
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: popup.showAll = !popup.showAll
+                        onClicked: popup.addDevice()
                     }
                 }
             }

@@ -662,12 +662,23 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   and `dateTime` is read fresh each time. A 1 s Timer ticked wherever in
   the second the popup opened, so near the turn of one its jitter (up to
   ~20 ms in a real window) showed some seconds longer than others.
-- A Bluetooth scan lists every device in range, mostly unnamed ones
-  (beacons, other people's phones and watches). bluez names those after
-  their address with dashes (`AA-BB-CC-DD-EE-FF`), so `Net.isUnnamed`
-  compares the name with the MAC. Like KDE's pairing wizard ("Show unnamed
-  devices"), the panel hides them until "show all"; paired ones always show.
-  That button sits under the list, not at its end, so it needs no scrolling.
+- **The Bluetooth panel lists paired devices only, as KDE's applet
+  does, and pairs a new one in KDE's wizard.** It used to start a 20 s
+  search (`bluetoothctl scan on`) on every opening and list what it found,
+  read on the next 8 s tick, so it said "Searching…" for seconds each
+  time. Unlike NetworkManager with Wi-Fi, bluez never searches on its own
+  and forgets an unpaired device 30 s after a search ends
+  (`TemporaryTimeout`), so there is no list of nearby devices to read
+  without searching. A search also takes the radio, and on some adapters
+  makes Bluetooth audio stutter. **Add device** (under the list, so it
+  needs no scrolling) opens KDE's wizard the way KDE's applet does:
+  `LaunchApp.launchWizard()` from `org.kde.plasma.private.bluetooth`, a
+  KIO launch, so the wizard's window gets the focus. `PairWizard.qml`
+  holds that import and `ConnPanel` loads it by file name, only on the
+  click; without the module it runs `bluedevil-wizard` itself. The control
+  center closes on that click (`handedOff`) so it doesn't cover the
+  wizard, as for KDE's Wi-Fi password dialog. The search, the pairing
+  with `bluetoothctl pair` and "show all" for unnamed devices are gone.
 - The Wi-Fi/Bluetooth panel has its scrollbar in the sheet's margin
   (`rightMargin: -8`): over the list it covered the cards' right edge.
 - Wi-Fi lists only networks in range, as KDE's applet does: "Current
