@@ -359,14 +359,8 @@ Item {
                 readonly property bool isBusy: ident !== "" && (Net.connecting === ident || (popup.mode === "wifi" && ((item?.busy ?? false) || popup.wifi?.pending === ident)))
                 readonly property bool didFail: ident !== "" && (Net.failed === ident || (popup.mode === "wifi" && popup.wifi?.failed === ident))
 
-                // Wi-Fi: its signal in four steps of lit arcs. 0 = none lit
-                // (under 20 %), 1 = the dot, 2 = the dot and one arc, 3 = all
-                // (80 % and up). 20 and 80 are where KDE's tray has its
-                // weakest and strongest steps
-                readonly property int bars: {
-                    const s = item?.signal ?? 0;
-                    return s < 20 ? 0 : s < 50 ? 1 : s < 80 ? 2 : 3;
-                }
+                // Wi-Fi: its signal in four steps of lit arcs (Theme.signalBars)
+                readonly property int bars: Theme.signalBars(item?.signal ?? 0)
                 readonly property bool noInternet: popup.mode === "wifi" && isConnected && Net.noInternet
 
                 // fila desplegada con clic derecho
@@ -500,7 +494,7 @@ Item {
                                 if (popup.mode === "wifi")
                                     // the arcs lit for its signal, or the waves
                                     // with "!" for a connected one without internet
-                                    return cr.noInternet ? "android_wifi_4_bar_alert" : ["", "wifi_1_bar", "wifi_2_bar", "wifi"][cr.bars];
+                                    return cr.noInternet ? "android_wifi_4_bar_alert" : Icons.wifiSteps[cr.bars];
                                 const n = (cr.item?.name ?? "").toLowerCase();
                                 if (n.includes("head") || n.includes("buds") || n.includes("audio"))
                                     return "headphones";

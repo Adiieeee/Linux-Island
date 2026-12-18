@@ -25,6 +25,9 @@ Row {
     readonly property bool lit: Net.wifiEnabled || root.isEthernet
     // Wi-Fi on, not on a network and no cable
     readonly property bool idle: Net.wifiEnabled && !root.wifiConnected && !root.isEthernet
+    // on a Wi-Fi network with internet and its signal known: the icon
+    // shows the signal in steps. unknown (-1) keeps the full waves
+    readonly property bool signalShown: root.wifiConnected && !Net.noInternet && Net.signal_ >= 0
 
     // ethernet si hay cable, wifi si no
     Rectangle {
@@ -70,14 +73,28 @@ Row {
                 }
             }
 
+            // connected to Wi-Fi: all the arcs dim under the ones lit for
+            // its signal, as in the Wi-Fi panel (Theme.signalBars)
             Text {
+                anchors.centerIn: parent
+                visible: root.signalShown
+                text: Icons.wifi
+                color: Qt.alpha(netIcon.color, Theme.signalRestAlpha)
+                font.family: Theme.fontIcons
+                font.pixelSize: 18
+            }
+
+            Text {
+                id: netIcon
                 anchors.centerIn: parent
                 text: {
                     if (!root.lit)
                         return "wifi_off";
                     if (root.isEthernet)
                         return "lan";
-                    return root.wifiConnected && Net.noInternet ? "android_wifi_4_bar_alert" : "wifi";
+                    if (root.wifiConnected && Net.noInternet)
+                        return "android_wifi_4_bar_alert";
+                    return root.signalShown ? Icons.wifiSteps[Theme.signalBars(Net.signal_)] : "wifi";
                 }
                 // greyed out (a state, so grey) while on no network
                 color: root.idle ? Theme.mezcla(Theme.inverted, Theme.invertedFg, 0.55) : root.lit ? Theme.inverted : Theme.fgDim

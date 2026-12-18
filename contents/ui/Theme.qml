@@ -266,6 +266,14 @@ QtObject {
     // at this opacity, so they read on the grey disc and on a connected
     // row's white one alike
     readonly property real signalRestAlpha: 0.3
+    // a Wi-Fi signal (0–100) as steps of lit arcs, for the Wi-Fi panel and
+    // the control center's toggle alike: 0 = none lit (under 20), 1 = the
+    // dot, 2 = the dot and one arc, 3 = all (80 and up). 20 and 80 are
+    // where KDE's tray has its weakest and strongest steps. the glyphs are
+    // Icons.wifiSteps
+    function signalBars(s) {
+        return s < 20 ? 0 : s < 50 ? 1 : s < 80 ? 2 : 3;
+    }
     // the timer's capsule's outline (TimerPill)
     readonly property int edgeLine: 2
     // the timer's capsule on the panel, right of the clock: its height, the

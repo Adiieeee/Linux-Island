@@ -13,6 +13,9 @@ QtObject {
 
     readonly property string wifi: "wifi"
     readonly property string wifiOff: "wifi_off"
+    // the arcs lit for each of Theme.signalBars's steps, drawn over a dim
+    // "wifi" (the weakest step lights none)
+    readonly property var wifiSteps: ["", "wifi_1_bar", "wifi_2_bar", "wifi"]
     readonly property string ethernet: "lan"
 
     readonly property string batFull: "battery_full"

@@ -546,8 +546,10 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   request made within 10 s of the last scan and sends it later. With the
   list empty, "Searching…" shows only during such a scan, otherwise "No
   networks found".
-- **Each network's signal is lit arcs over the dim full arcs** (`bars` in
-  `ConnRow`, rest at `Theme.signalRestAlpha`): none lit under 20 %, then
+- **Each network's signal is lit arcs over the dim full arcs**
+  (`Theme.signalBars`, glyphs `Icons.wifiSteps`, rest at
+  `Theme.signalRestAlpha`), in the panel and on the control center's
+  toggle: none lit under 20 %, then
   the dot, the dot and one arc, and all from 80 %. 20 and 80 are where
   KDE's tray has its weakest and strongest steps, read off the model's
   `ConnectionIcon` (`network-wireless-20` … `-100`, changing at
@@ -577,7 +579,13 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   `Component.onCompleted`), so that change is ignored (`ready`).
 - Still nmcli, every 8 s while the control center is open: the control
   center's toggle, the connected network's name and the connectivity
-  check (`Net.baseCmd`).
+  check (`Net.baseCmd`). Also the toggle's signal (`Net.signal_`, -1
+  unknown): the line in use of `nmcli … device wifi list --rescan no`
+  (16–19 ms, of a tick's ~80 ms). Without `--rescan no` it would scan and
+  wait 3 s again. plasma-nm has nothing light with the number: its
+  `ConnectionIcon` only names KDE's 5-step icon. That line is the access
+  point in use; the panel's row is the network's strongest one, so a
+  network with many access points can be a step apart in the two.
 
 ## Other gotchas
 

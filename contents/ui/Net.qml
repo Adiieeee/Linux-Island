@@ -13,9 +13,11 @@ QtObject {
     property bool connected: false
     property bool isWifi: false
     property string connectionName: ""
-    // nothing sets it since the Wi-Fi list moved to WifiList (plasma-nm);
-    // only Network.qml, unused since upstream, reads it
-    property int signal_: 0
+    // the connected Wi-Fi network's signal, 0–100, -1 unknown: the control
+    // center's toggle shows it in steps (Theme.signalBars). nmcli's line in
+    // use, from NetworkManager's list as it stands (--rescan no: without
+    // it nmcli scans and waits 3 s whenever the list is over 30 s old)
+    property int signal_: -1
     // NetworkManager's own verdict on the internet (its connectivity check,
     // which pings a URL every few minutes): full, limited, portal, none or
     // unknown. read as NetworkManager last saw it: nothing is pinged here
@@ -55,7 +57,7 @@ QtObject {
     // cmd en curso en runner, para ignorar respuestas de intentos ya cortados
     property string activeCmd: ""
 
-    readonly property string baseCmd: 'nmcli -t -f TYPE,STATE,CONNECTION device; echo ---; nmcli radio wifi; echo ---; bluetoothctl show | grep Powered; echo ---; bluetoothctl devices Connected; echo ---; nmcli networking connectivity'
+    readonly property string baseCmd: 'nmcli -t -f TYPE,STATE,CONNECTION device; echo ---; nmcli radio wifi; echo ---; bluetoothctl show | grep Powered; echo ---; bluetoothctl devices Connected; echo ---; nmcli networking connectivity; echo ---; nmcli -t -f IN-USE,SIGNAL device wifi list --rescan no'
 
     readonly property string btListCmd: 'bluetoothctl devices Paired; echo ---; bluetoothctl devices Connected; echo ---; bluetoothctl devices'
 
@@ -97,6 +99,8 @@ QtObject {
         root.btEnabled = /Powered:\s*yes/.test(parts[2]);
         root.btConnected = root.btEnabled && parts.length > 3 ? root.parseDevices(parts[3]) : [];
         root.connectivity = parts.length > 4 ? (parts[4].trim() || "unknown") : "unknown";
+        const inUse = parts.length > 5 ? parts[5].match(/^\*:(\d+)/m) : null;
+        root.signal_ = inUse ? Number(inUse[1]) : -1;
     }
 
     function readBtList(text) {
