@@ -561,9 +561,15 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   `SpecificPath` (access point). `PlasmaNM.Enums.SecurityType` is -1 for
   unknown and 0 for none. `NetworkModel` works in a plain `qml` process
   (offscreen), so it can be tried outside plasmashell.
-- Still nmcli, every 8 s while the control center is open: the toggle's
-  state, the connected network's name and the connectivity check
-  (`Net.baseCmd`).
+- The panel's switch is live too: `EnabledConnections.wirelessEnabled`
+  (`WifiList.radioOn`); it still toggles through `Net.toggleWifi`, which
+  also flips the control center's toggle. Turned on, the list searches
+  until NetworkManager's own first scan comes in. `radioOn` changes once
+  while `WifiList` is created (false, then its real value, before
+  `Component.onCompleted`), so that change is ignored (`ready`).
+- Still nmcli, every 8 s while the control center is open: the control
+  center's toggle, the connected network's name and the connectivity
+  check (`Net.baseCmd`).
 
 ## Other gotchas
 

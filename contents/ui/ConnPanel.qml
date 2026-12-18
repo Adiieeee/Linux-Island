@@ -20,7 +20,8 @@ Item {
     // last card or button as over the title (it was 44: a big empty band)
     implicitHeight: col.implicitHeight + 4
 
-    readonly property bool enabled: mode === "wifi" ? Net.wifiEnabled : Net.btEnabled
+    // Wi-Fi's live from plasma-nm (Net's is read every 8 s)
+    readonly property bool enabled: mode === "wifi" ? (popup.wifi ? popup.wifi.radioOn : Net.wifiEnabled) : Net.btEnabled
 
     // the tallest the panel may be: the sheet's room in the control center,
     // set by ExpandedPanel. 0 = unknown, and the list stops at 250

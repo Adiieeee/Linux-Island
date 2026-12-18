@@ -43,6 +43,18 @@ Item {
     property bool refreshing: false
     property double refreshedAt: 0
 
+    // Wi-Fi's radio, live: the panel's switch. Net.wifiEnabled, which the
+    // control center's toggle shows, is only read every 8 s
+    readonly property bool radioOn: radio.wirelessEnabled
+    // turned on, NetworkManager scans by itself: searching until its
+    // networks come in. not on creation, where it changes too (false to
+    // its real value, before Component.onCompleted)
+    property bool ready: false
+    onRadioOnChanged: {
+        if (root.ready && root.radioOn)
+            root.awaitScan();
+    }
+
     PlasmaNM.NetworkModel {
         id: nm
         onRowsInserted: {
@@ -56,6 +68,10 @@ Item {
         onDataChanged: root.changed()
         onModelReset: root.changed()
         onLayoutChanged: root.changed()
+    }
+
+    PlasmaNM.EnabledConnections {
+        id: radio
     }
 
     PlasmaNM.Handler {
@@ -224,12 +240,19 @@ Item {
     // the island's only scan, and only on a click: NetworkManager's own
     // scans keep the list otherwise
     function scan(): void {
+        root.awaitScan();
+        handler.requestScan();
+    }
+
+    function awaitScan(): void {
         root.refreshing = true;
         root.refreshedAt = Date.now();
         scanSettle.stop();
         scanCap.restart();
-        handler.requestScan();
     }
 
-    Component.onCompleted: root.rebuild()
+    Component.onCompleted: {
+        root.rebuild();
+        root.ready = true;
+    }
 }
