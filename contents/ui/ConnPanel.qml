@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.bluezqt as BluezQt
 import "."
 
 // panel de red / bluetooth: interruptor arriba, lista arrastrable abajo
@@ -376,6 +377,14 @@ Item {
                 readonly property int bars: Theme.signalBars(item?.signal ?? 0)
                 readonly property bool noInternet: popup.mode === "wifi" && isConnected && Net.noInternet
 
+                // Bluetooth: a connected device's battery when it reports
+                // one, -1 otherwise. from BluezQt, live, as the connect alert
+                // (Alerts) and KDE's applet read it. the device is BluezQt's;
+                // reading Manager.devices makes this look again when a
+                // device comes or goes
+                readonly property QtObject btDevice: popup.mode === "bt" && isConnected && BluezQt.Manager.devices.length >= 0 ? BluezQt.Manager.deviceForAddress(item?.mac ?? "") : null
+                readonly property int battery: btDevice && btDevice.battery ? btDevice.battery.percentage : -1
+
                 // fila desplegada con clic derecho
                 readonly property bool abierto: popup.detail !== "" && popup.detail === ident
 
@@ -609,26 +618,60 @@ Item {
                             elide: Text.ElideRight
                         }
 
-                        Text {
+                        // the state, then a connected device's battery
+                        Item {
                             width: parent.width
-                            text: {
-                                if (cr.isBusy)
-                                    return Cfg.t("Conectando…");
-                                if (cr.didFail)
-                                    return Cfg.t("No se pudo conectar");
-                                if (cr.isConnected)
-                                    return popup.mode === "wifi" && Net.noInternet ? Cfg.t("Conectado sin internet") : Cfg.t("Conectado");
-                                if (cr.isKnown)
-                                    return Cfg.t("Guardado");
-                                // under Available a Wi-Fi network needs no
-                                // "Available": its name alone, centred
-                                return "";
+                            height: subTxt.implicitHeight
+                            visible: subTxt.text !== ""
+
+                            Text {
+                                id: subTxt
+                                width: Math.min(implicitWidth, parent.width - (batRow.visible ? batRow.width + 8 : 0))
+                                text: {
+                                    if (cr.isBusy)
+                                        return Cfg.t("Conectando…");
+                                    if (cr.didFail)
+                                        return Cfg.t("No se pudo conectar");
+                                    if (cr.isConnected)
+                                        return popup.mode === "wifi" && Net.noInternet ? Cfg.t("Conectado sin internet") : Cfg.t("Conectado");
+                                    if (cr.isKnown)
+                                        return Cfg.t("Guardado");
+                                    // under Available a Wi-Fi network needs no
+                                    // "Available": its name alone, centred
+                                    return "";
+                                }
+                                color: cr.didFail ? Theme.alert : cr.isConnected ? Theme.fg : Theme.fgVariant
+                                font.family: Theme.font
+                                font.pixelSize: Theme.labelMedium
+                                elide: Text.ElideRight
                             }
-                            visible: text !== ""
-                            color: cr.didFail ? Theme.alert : cr.isConnected ? Theme.fg : Theme.fgVariant
-                            font.family: Theme.font
-                            font.pixelSize: Theme.labelMedium
-                            elide: Text.ElideRight
+
+                            Row {
+                                id: batRow
+                                anchors.left: subTxt.right
+                                anchors.leftMargin: 8
+                                anchors.verticalCenter: subTxt.verticalCenter
+                                spacing: 2
+                                visible: cr.battery >= 0 && cr.isConnected && !cr.isBusy
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: cr.battery > 85 ? Icons.batFull : cr.battery > 60 ? Icons.bat3q : cr.battery > 35 ? Icons.batHalf : cr.battery > 15 ? Icons.batQuarter : Icons.batEmpty
+                                    // red only when it's about to run out
+                                    color: cr.battery <= 15 ? Theme.alert : Theme.fg
+                                    font.family: Theme.fontIcons
+                                    font.pixelSize: 14
+                                }
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: cr.battery + "%"
+                                    color: cr.battery <= 15 ? Theme.alert : Theme.fg
+                                    font.family: Theme.fontDots
+                                    font.features: Theme.numFeatures
+                                    font.pixelSize: Theme.labelMedium
+                                }
+                            }
                         }
                     }
 

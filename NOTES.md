@@ -679,6 +679,12 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   center closes on that click (`handedOff`) so it doesn't cover the
   wizard, as for KDE's Wi-Fi password dialog. The search, the pairing
   with `bluetoothctl pair` and "show all" for unnamed devices are gone.
+- A connected Bluetooth device's row shows its battery when the device
+  reports one (`ConnRow.battery`): BluezQt's `deviceForAddress(mac)`,
+  then `battery.percentage`, live, as the connect alert reads it. The
+  list itself still comes from `bluetoothctl`. The binding also reads
+  `Manager.devices`, since `deviceForAddress` alone wouldn't look again
+  when a device comes or goes. Red at 15 % and under.
 - The Wi-Fi/Bluetooth panel has its scrollbar in the sheet's margin
   (`rightMargin: -8`): over the list it covered the cards' right edge.
 - Wi-Fi lists only networks in range, as KDE's applet does: "Current
