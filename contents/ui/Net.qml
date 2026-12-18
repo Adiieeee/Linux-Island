@@ -13,6 +13,8 @@ QtObject {
     property bool connected: false
     property bool isWifi: false
     property string connectionName: ""
+    // nothing sets it since the Wi-Fi list moved to WifiList (plasma-nm);
+    // only Network.qml, unused since upstream, reads it
     property int signal_: 0
     // NetworkManager's own verdict on the internet (its connectivity check,
     // which pings a URL every few minutes): full, limited, portal, none or
@@ -23,8 +25,8 @@ QtObject {
     // in NetworkManager's config, counts as online, so nothing is flagged
     readonly property bool noInternet: root.connected && ["limited", "portal", "none"].includes(root.connectivity)
 
-    property var savedNets: []
-    property var nearbyNets: []
+    // the Wi-Fi panel's networks aren't read here: WifiList.qml has them
+    // live from plasma-nm while that panel is open
 
     // ── bluetooth ──
     property bool btEnabled: false
@@ -44,7 +46,6 @@ QtObject {
     property bool open: false
 
     // cuántos paneles abiertos, para pedir las listas solo entonces
-    property int netWatchers: 0
     property int btWatchers: 0
 
     // ── intento de conexión en curso ──
@@ -55,8 +56,6 @@ QtObject {
     property string activeCmd: ""
 
     readonly property string baseCmd: 'nmcli -t -f TYPE,STATE,CONNECTION device; echo ---; nmcli radio wifi; echo ---; bluetoothctl show | grep Powered; echo ---; bluetoothctl devices Connected; echo ---; nmcli networking connectivity'
-
-    readonly property string netListCmd: 'nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list; echo ---; nmcli -t -f NAME,TYPE connection show'
 
     readonly property string btListCmd: 'bluetoothctl devices Paired; echo ---; bluetoothctl devices Connected; echo ---; bluetoothctl devices'
 
@@ -69,8 +68,6 @@ QtObject {
             const out = data["stdout"] ?? "";
             if (cmd === root.baseCmd)
                 root.readBase(out);
-            else if (cmd === root.netListCmd)
-                root.readNetList(out);
             else if (cmd === root.btListCmd)
                 root.readBtList(out);
         }
@@ -100,56 +97,6 @@ QtObject {
         root.btEnabled = /Powered:\s*yes/.test(parts[2]);
         root.btConnected = root.btEnabled && parts.length > 3 ? root.parseDevices(parts[3]) : [];
         root.connectivity = parts.length > 4 ? (parts[4].trim() || "unknown") : "unknown";
-    }
-
-    function readNetList(text) {
-        const parts = text.split("---");
-        if (parts.length < 2)
-            return;
-
-        // one row per network name. a network can have many access points
-        // (a mesh, an office, 2.4 and 5 GHz), each one its own line,
-        // strongest first, and the one in use is often not the first: the
-        // network is connected if any of its lines is in use, with that
-        // one's signal. keeping only the first line showed a network with
-        // 15 access points as not connected (marked Saved, under nearby)
-        const at = {};
-        const near = [];
-        for (const line of parts[0].split("\n")) {
-            const p = line.split(":");
-            if (p.length < 4 || !p[1])
-                continue;
-            const inUse = p[0].trim() === "*";
-            if (inUse)
-                root.signal_ = Number(p[2]) || 0;
-            if (at[p[1]] !== undefined) {
-                if (inUse) {
-                    near[at[p[1]]].connected = true;
-                    near[at[p[1]]].signal = Number(p[2]) || 0;
-                }
-                continue;
-            }
-            at[p[1]] = near.length;
-            near.push({
-                name: p[1],
-                signal: Number(p[2]) || 0,
-                secure: p[3].trim() !== "",
-                connected: inUse
-            });
-        }
-        root.nearbyNets = near;
-
-        const saved = [];
-        for (const line of parts[1].split("\n")) {
-            const p = line.split(":");
-            if (p.length < 2 || !p[1].includes("wireless"))
-                continue;
-            saved.push({
-                name: p[0],
-                connected: p[0] === root.connectionName
-            });
-        }
-        root.savedNets = saved;
     }
 
     function readBtList(text) {
@@ -201,8 +148,6 @@ QtObject {
     }
 
     function refreshLists() {
-        if (root.netWatchers > 0)
-            root.source.connectSource(root.netListCmd);
         if (root.btWatchers > 0)
             root.source.connectSource(root.btListCmd);
     }
@@ -274,10 +219,6 @@ QtObject {
         onTriggered: root.refreshLists()
     }
 
-    function connectNet(name) {
-        root.attempt(name, `nmcli connection up ${root.quote(name)}`);
-    }
-
     // device wifi connect crea y guarda la red sola, sin contraseña para las abiertas
     // a protected one gets no password here either: NetworkManager asks
     // KDE's agent (plasma-nm, in kded) for it, and KDE's own Wi-Fi password
@@ -285,16 +226,21 @@ QtObject {
     // and KDE's dialog often came up anyway: two prompts. nmcli waits up to
     // 2 minutes (90 s by default), time to type it, and giveUp a little
     // longer, so a slow typist isn't marked as failed
+    //
+    // a saved network connects and disconnects through plasma-nm's Handler
+    // (WifiList), as in KDE's applet. joining a new one stays here: KDE's
+    // applet never calls the Handler without a password for a protected
+    // network (it asks in its own field first), and this way is tested
     function joinNet(ssid) {
         root.attempt(ssid, `nmcli --wait 120 device wifi connect ${root.quote(ssid)}`, 125000);
     }
 
-    function disconnectNet(name) {
-        Exec.run(`nmcli connection down ${root.quote(name)}`);
-    }
-
-    function forgetNet(name) {
-        Exec.run(`nmcli connection delete ${root.quote(name)}`);
+    // by the profile's uuid, so it's exactly that profile. not the
+    // Handler's removeConnection: that one pops a "Connection … has been
+    // removed" notification
+    function forgetNet(uuid) {
+        if (uuid)
+            Exec.run(`nmcli connection delete uuid ${root.quote(uuid)}`);
     }
 
     function connectBt(mac) {

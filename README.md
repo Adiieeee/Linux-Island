@@ -73,7 +73,7 @@ Without one of these, its section stays empty and the rest keeps working.
 
 | Section | Uses |
 | --- | --- |
-| Wi-Fi | `nmcli` (NetworkManager) |
+| Wi-Fi | NetworkManager (`nmcli`) and Plasma's network applet (plasma-nm) |
 | Bluetooth | `bluetoothctl` |
 | Sound, waveform | PipeWire (`wpctl`, `pactl`) and Plasma's audio applet (plasma-pa) |
 | Brightness | PowerDevil (part of Plasma); DDC/CI for external monitors |

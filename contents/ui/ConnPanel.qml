@@ -41,8 +41,20 @@ Item {
     // a network's or device's card, before it opens
     readonly property int rowH: 52
 
+    // Wi-Fi's networks, live from plasma-nm (WifiList.qml), loaded only in
+    // Wi-Fi mode. by file name rather than as a type, so without plasma-nm
+    // the list stays empty (and the journal says why) instead of the whole
+    // panel failing to load
+    Loader {
+        id: wifiLoader
+        active: popup.mode === "wifi"
+        source: "WifiList.qml"
+    }
+    readonly property QtObject wifi: wifiLoader.item
+    readonly property var wifiNets: popup.wifi ? popup.wifi.networks : []
+
     // ── las tres listas ──
-    readonly property var connectedList: mode === "wifi" ? Net.nearbyNets.filter(n => n.connected) : Net.btKnown.filter(d => d.connected)
+    readonly property var connectedList: mode === "wifi" ? popup.wifiNets.filter(n => n.connected) : Net.btKnown.filter(d => d.connected)
 
     // Wi-Fi lists only networks in range, as KDE's applet does: a saved
     // network shows among the nearby ones, first and marked Saved, and
@@ -52,13 +64,8 @@ Item {
 
     readonly property var nearby: {
         if (mode === "wifi") {
-            const guardadas = {};
-            for (const n of Net.savedNets)
-                guardadas[n.name] = true;
-            const cerca = Net.nearbyNets.filter(n => !n.connected).map(n => Object.assign({}, n, {
-                        saved: !!guardadas[n.name]
-                    }));
-            // saved ones first, each group in nmcli's order (strongest first)
+            const cerca = popup.wifiNets.filter(n => !n.connected);
+            // saved ones first, each group strongest first (WifiList's order)
             return cerca.filter(n => n.saved).concat(cerca.filter(n => !n.saved));
         }
         const named = Net.btNearby.filter(d => d.named);
@@ -81,21 +88,18 @@ Item {
     }
 
     // mientras el panel está abierto, Net pide las listas largas
+    // (Bluetooth only: Wi-Fi's list is WifiList's, live)
     Component.onCompleted: {
         if (popup.mode === "bt") {
             Net.btWatchers++;
             Net.scanBt(true);
-        } else {
-            Net.netWatchers++;
+            Net.refreshLists();
         }
-        Net.refreshLists();
     }
 
     Component.onDestruction: {
         if (popup.mode === "bt")
             Net.btWatchers--;
-        else
-            Net.netWatchers--;
     }
 
     Item {
@@ -297,8 +301,10 @@ Item {
                 readonly property string ident: popup.mode === "wifi" ? (item?.name ?? "") : (item?.mac ?? "")
 
                 readonly property bool isConnected: item?.connected ?? false
-                readonly property bool isBusy: ident !== "" && Net.connecting === ident
-                readonly property bool didFail: ident !== "" && Net.failed === ident
+                // Wi-Fi also: NetworkManager activating it (from anywhere),
+                // or a saved network being connected through WifiList
+                readonly property bool isBusy: ident !== "" && (Net.connecting === ident || (popup.mode === "wifi" && ((item?.busy ?? false) || popup.wifi?.pending === ident)))
+                readonly property bool didFail: ident !== "" && (Net.failed === ident || (popup.mode === "wifi" && popup.wifi?.failed === ident))
 
                 // fila desplegada con clic derecho
                 readonly property bool abierto: popup.detail !== "" && popup.detail === ident
@@ -321,11 +327,13 @@ Item {
 
                     if (popup.mode === "wifi") {
                         if (cr.isKnown) {
-                            Net.connectNet(it.name);
+                            popup.wifi?.connect(it);
                             return;
                         }
                         // a new one: KDE asks for the password of a
                         // protected one (Net.joinNet)
+                        if (popup.wifi)
+                            popup.wifi.failed = "";
                         Net.joinNet(it.name);
                         if (it.secure)
                             popup.handedOff();
@@ -342,7 +350,7 @@ Item {
                     if (!cr.item)
                         return;
                     if (popup.mode === "wifi")
-                        Net.disconnectNet(cr.item.name);
+                        popup.wifi?.disconnect(cr.item);
                     else
                         Net.disconnectBt(cr.item.mac);
                 }
@@ -351,7 +359,7 @@ Item {
                     if (!cr.item)
                         return;
                     if (popup.mode === "wifi")
-                        Net.forgetNet(cr.item.name);
+                        Net.forgetNet(cr.item.uuid);
                     else
                         Net.forgetBt(cr.item.mac);
                     popup.detail = "";

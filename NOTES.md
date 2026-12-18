@@ -515,6 +515,48 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
     org.kde.Solid.PowerManagement.PolicyAgent ActiveInhibitions
   ```
 
+## Wi-Fi list
+
+- **The networks come from plasma-nm, live.** `WifiList.qml` holds
+  `org.kde.plasma.networkmanagement`'s `NetworkModel`, the model KDE's own
+  network applet lists. `ConnPanel` loads it only in Wi-Fi mode, by file
+  name, so the model exists only while that panel is open; without
+  plasma-nm the list stays empty and the rest of the panel works. The
+  model is filled the moment it's created (from NetworkManager's own list,
+  over DBus) and follows NetworkManager's changes, so nothing is polled.
+- **Nothing here scans.** The list used to come from `nmcli device wifi
+  list` every 8 s. By default that asks for a scan and waits for it
+  (3.3 s, measured) whenever NetworkManager's list is over 30 s old, which
+  was nearly always: the "Searching…" on every opening. NetworkManager
+  scans on its own, about every 2 min while connected, so its list is at
+  most that old. KDE's applet scans on opening and every 10 s while open;
+  the island doesn't.
+- **On a scan NetworkManager may drop every network it isn't connected
+  to and add them back about 2 s later** (seen with wpa_supplicant: 34
+  rows to 9 and back). It also drops networks it hasn't seen in a while.
+  Listed as is, the panel would blink empty, so a network that leaves the
+  model stays listed for `graceMs` (10 s), as it was but not in use. A
+  burst of changes makes one rebuild (150 ms), and the cards are only
+  rebuilt when the list's JSON changed.
+- Actions: a saved network connects and disconnects through the
+  `Handler`, as in KDE's applet. Its failure is read from the model: the
+  row went activating, then back to deactivated (plus the Handler's
+  `connectionActivationFailed` for a request that failed outright, and
+  30 s if it never got to activating). Joining a new network stays on
+  `Net.joinNet` (nmcli): KDE's applet never calls the Handler without a
+  password for a protected network, and nmcli's way to KDE's password
+  dialog is tested. Forgetting is `nmcli connection delete uuid …`: the
+  Handler's `removeConnection` pops a "Connection … has been removed"
+  notification.
+- The model's roles in QML: `PlasmaNM.NetworkModel.SsidRole` etc. with
+  `nm.data(nm.index(i, 0), role)`. A saved network out of range has no
+  `SpecificPath` (access point). `PlasmaNM.Enums.SecurityType` is -1 for
+  unknown and 0 for none. `NetworkModel` works in a plain `qml` process
+  (offscreen), so it can be tried outside plasmashell.
+- Still nmcli, every 8 s while the control center is open: the toggle's
+  state, the connected network's name and the connectivity check
+  (`Net.baseCmd`).
+
 ## Other gotchas
 
 - The power panel is one row of buttons (icon over name, all as wide as
@@ -604,14 +646,13 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   its row is `isKnown`: it connects with its profile and can be forgotten)
   and the rest show only their name. There
   was a "Saved networks" section with every network ever joined, most of
-  them out of range. Saved means a profile whose name is the SSID, as
-  before: nmcli's connection list has no SSID column, and asking each
-  profile for it would be one nmcli call per profile.
-- **A network has as many lines in nmcli's list as access points**
-  (a mesh, an office, 2.4 and 5 GHz), strongest first, and the one in use
-  is often not the first. `Net.readNetList` keeps one row per name,
-  connected if any of its lines is in use; keeping the first line showed a
-  network with 15 access points as not connected.
+  them out of range. Saved means the network has a profile (`uuid`),
+  matched by the profile's real SSID; with nmcli it was a profile whose
+  name was the SSID, a guess.
+- A network has many access points (a mesh, an office, 2.4 and 5 GHz).
+  nmcli listed each one, and keeping the first line showed a network with
+  15 of them as not connected. plasma-nm's model already gives one row
+  per network.
 - Its list grows until the sheet fills the control center, and only then
   scrolls: ExpandedPanel passes the sheet's room as `maxHeight`, and
   `listMax` is that less the rest of the column (named items, not
