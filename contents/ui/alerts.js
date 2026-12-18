@@ -1,7 +1,7 @@
 .pragma library
 
-// helpers for Alerts.qml: plain functions, no QML, so they can be tested on
-// their own
+// helpers for Alerts.qml (bluetoothIcon is the Bluetooth panel's too):
+// plain functions, no QML, so they can be tested on their own
 
 // the clipboard's preview: the first line with something on it, its runs
 // of spaces and tabs as one space. the notch has room for one line; the

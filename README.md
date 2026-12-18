@@ -75,7 +75,7 @@ Without one of these, its section stays empty and the rest keeps working.
 | Section | Uses |
 | --- | --- |
 | Wi-Fi | NetworkManager (`nmcli`) and Plasma's network applet (plasma-nm) |
-| Bluetooth | `bluetoothctl`, and KDE's Bluetooth (bluedevil) to pair |
+| Bluetooth | `bluetoothctl`, and KDE's Bluetooth (bluedevil) for batteries, device icons and pairing |
 | Sound, waveform | PipeWire (`wpctl`, `pactl`) and Plasma's audio applet (plasma-pa) |
 | Brightness | PowerDevil (part of Plasma); DDC/CI for external monitors |
 | GPU meter | `nvidia-smi` |
