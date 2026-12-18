@@ -318,6 +318,7 @@ Item {
     TimerPill {
         id: timerPill
         visible: !root.notchOnly && Countdown.active
+        ratio: root.sizeRatio
         anchors.left: clock.right
         anchors.leftMargin: Theme.timerGap
         anchors.verticalCenter: clock.verticalCenter

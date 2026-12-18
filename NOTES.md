@@ -380,6 +380,10 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   panel at the display's rate. The control center's `TimerRing` eases
   instead (only while it's open). Not on the floating notch over a game
   (no clock there); the "done" alert still shows.
+- The capsule grows or shrinks with the bar as the clock does
+  (`ratio`, `CompactPill.sizeRatio`), its digits the clock's size. It was
+  fixed at 20 px with 12 px digits, so on a 30 px bar its digits were
+  bigger than the clock's 11.
 - Tried and dropped by the user: a ring in the waveform's place, the
   notch's own edge as the progress, and the capsule inside the notch
   (in the waveform's place, the notch widened on both sides to keep the

@@ -272,8 +272,10 @@ QtObject {
     }
     // the timer's capsule's outline (TimerPill)
     readonly property int edgeLine: 2
-    // the timer's capsule on the panel, right of the clock: its height, the
-    // room beside its digits, and its gap from the clock
+    // the timer's capsule on the panel, right of the clock: its height and
+    // the room beside its digits on a bar islandBaseHeight tall (they grow
+    // or shrink with the bar, as islandClock does), and its gap from the
+    // clock
     readonly property int timerPillHeight: 20
     readonly property int timerPillPad: 10
     readonly property int timerGap: 8

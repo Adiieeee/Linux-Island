@@ -11,17 +11,21 @@ import "."
 // circle). the time gone stays as a faint track; dim while paused. steps
 // once a second with the countdown, unanimated: a running animation would
 // redraw the panel at the display's rate. a Shape with CurveRenderer:
-// antialiased without a layer (hard rule 3)
+// antialiased without a layer (hard rule 3). it grows or shrinks with the
+// bar as the clock does (ratio), its digits the clock's size
 Item {
     id: root
 
     property real fraction: Countdown.fraction
     property color color: Countdown.paused ? Theme.fgFaint : Theme.fg
     readonly property real lineWidth: Theme.edgeLine
+    // the bar's height over Theme.islandBaseHeight (CompactPill.sizeRatio)
+    property real ratio: 1
+    readonly property real pad: Math.round(Theme.timerPillPad * root.ratio)
 
     // as wide as the digits all zeros, so it doesn't move as they change
-    implicitWidth: Math.ceil(metrics.advanceWidth) + 2 * Theme.timerPillPad
-    implicitHeight: Theme.timerPillHeight
+    implicitWidth: Math.ceil(metrics.advanceWidth) + 2 * root.pad
+    implicitHeight: Math.round(Theme.timerPillHeight * root.ratio)
 
     TextMetrics {
         id: metrics
@@ -113,7 +117,7 @@ Item {
         color: root.color
         font.family: Theme.fontDots
         font.features: Theme.numFeatures
-        font.pixelSize: Theme.bodySmall
+        font.pixelSize: Math.round(Theme.islandClock * root.ratio)
         font.weight: Font.Bold
     }
 }
