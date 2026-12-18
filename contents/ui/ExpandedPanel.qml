@@ -538,15 +538,9 @@ Item {
                     radius: Theme.shapeLg
                     color: Theme.surface
                     border.width: 1
-                    border.color: overlayBox.whiteEdge ? Theme.fg : Theme.overlayEdge
+                    // every panel's sheet is edged in white (the user's choice)
+                    border.color: Theme.fg
                     clip: true
-
-                    // the notifications', power, recording, Wi-Fi and
-                    // Bluetooth sheets are edged in white (the user's
-                    // choice), the rest in grey.
-                    // set when a panel loads, so it holds while the sheet
-                    // fades out
-                    property bool whiteEdge: false
 
                     opacity: root.overlay !== "" ? 1 : 0
                     scale: root.overlay !== "" ? 1 : 0.94
@@ -579,7 +573,6 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 14
                         active: root.overlay !== ""
-                        onLoaded: overlayBox.whiteEdge = ["notif", "power", "rec", "wifi", "bt"].includes(root.overlay)
 
                         sourceComponent: {
                             if (root.overlay === "rec")

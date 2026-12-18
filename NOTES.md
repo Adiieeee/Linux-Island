@@ -104,6 +104,10 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   title at `labelSize`, and the toggles', pills' and buttons' text at
   the labels' size and weight. Its pills rest at `Qt.alpha(fg, 0)`, not
   `"transparent"` (hard rule 6).
+- **Every panel's sheet is edged in white** (the user's choice, one panel
+  at a time and then all of them). The grey edge, `Theme.overlayEdge`,
+  is gone, and with it the per-panel switch that kept the colour while
+  the sheet faded out.
 - **Plasma's "applet is open" line** under the panel is hidden by setting
   `expandedFeedback` invisible up the parent chain. If a Plasma update
   renames it, the line just comes back.

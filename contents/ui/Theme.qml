@@ -48,10 +48,6 @@ QtObject {
     readonly property color fgDim: fg
     readonly property color fgFaint: mezcla(fg, bg, 0.4)
     readonly property color outline: mezcla(bg, fg, 0.165)
-    // the edge of the sheet the control center's panels open on (Wi-Fi,
-    // Bluetooth, recording, sound, notifications, calendar, power): brighter
-    // than outline, so the sheet stands out from the island under it
-    readonly property color overlayEdge: mezcla(bg, fg, 0.3)
     // the media card's secondary text (times, the album): white too, as
     // everywhere else
     readonly property color mediaDim: fg
