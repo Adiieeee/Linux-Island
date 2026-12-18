@@ -684,7 +684,8 @@ Width alone does work (`lengthMode = "fit"`, a string, not `1`).
   then `battery.percentage`, live, as the connect alert reads it. The
   list itself still comes from `bluetoothctl`. The binding also reads
   `Manager.devices`, since `deviceForAddress` alone wouldn't look again
-  when a device comes or goes. Red at 15 % and under.
+  when a device comes or goes. Words only, "Connected, 40% battery" (the
+  user's choice: no battery icon); red at 15 % and under.
 - The Wi-Fi/Bluetooth panel has its scrollbar in the sheet's margin
   (`rightMargin: -8`): over the list it covered the cards' right edge.
 - Wi-Fi lists only networks in range, as KDE's applet does: "Current

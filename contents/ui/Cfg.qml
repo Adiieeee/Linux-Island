@@ -105,6 +105,7 @@ QtObject {
             "No se encontraron redes": ["No se encontraron redes", "No networks found"],
             "Ningún dispositivo emparejado": ["Ningún dispositivo emparejado", "No paired devices"],
             "AÑADIR DISPOSITIVO": ["Añadir dispositivo", "Add device"],
+            "de batería": ["de batería", "battery"],
             "Desconocido": ["Desconocido", "Unknown"],
             "Imagen copiada": ["Imagen copiada", "Image copied"],
             "Enchufado": ["Enchufado", "Plugged in"],

@@ -626,7 +626,7 @@ Item {
 
                             Text {
                                 id: subTxt
-                                width: Math.min(implicitWidth, parent.width - (batRow.visible ? batRow.width + 8 : 0))
+                                width: Math.min(implicitWidth, parent.width - (batRow.visible ? batRow.width : 0))
                                 text: {
                                     if (cr.isBusy)
                                         return Cfg.t("Conectando…");
@@ -646,30 +646,33 @@ Item {
                                 elide: Text.ElideRight
                             }
 
+                            // "Connected, 40% battery": the number in the
+                            // numbers' font, the words in the text's
                             Row {
                                 id: batRow
                                 anchors.left: subTxt.right
-                                anchors.leftMargin: 8
                                 anchors.verticalCenter: subTxt.verticalCenter
-                                spacing: 2
                                 visible: cr.battery >= 0 && cr.isConnected && !cr.isBusy
 
                                 Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: cr.battery > 85 ? Icons.batFull : cr.battery > 60 ? Icons.bat3q : cr.battery > 35 ? Icons.batHalf : cr.battery > 15 ? Icons.batQuarter : Icons.batEmpty
-                                    // red only when it's about to run out
-                                    color: cr.battery <= 15 ? Theme.alert : Theme.fg
-                                    font.family: Theme.fontIcons
-                                    font.pixelSize: 14
+                                    text: ", "
+                                    color: subTxt.color
+                                    font: subTxt.font
                                 }
 
                                 Text {
-                                    anchors.verticalCenter: parent.verticalCenter
                                     text: cr.battery + "%"
-                                    color: cr.battery <= 15 ? Theme.alert : Theme.fg
+                                    // red only when it's about to run out
+                                    color: cr.battery <= 15 ? Theme.alert : subTxt.color
                                     font.family: Theme.fontDots
                                     font.features: Theme.numFeatures
                                     font.pixelSize: Theme.labelMedium
+                                }
+
+                                Text {
+                                    text: " " + Cfg.t("de batería")
+                                    color: cr.battery <= 15 ? Theme.alert : subTxt.color
+                                    font: subTxt.font
                                 }
                             }
                         }
